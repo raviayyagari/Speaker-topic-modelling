@@ -1,0 +1,1181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Parliamentary NLP Analysis — Vaishnaw vs Chadha</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --s:#FF6B1A;--g:#00A86B;--p:#8B5CF6;
+  --dk:#07070E;--card:#0F0F1A;--bdr:#1E1E32;
+  --tx:#E2E2F0;--mu:#6A6A9A;--cy:#06B6D4;--am:#F59E0B;--rd:#EF4444;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:var(--dk);color:var(--tx);font-family:'IBM Plex Sans',sans-serif;min-height:100vh}
+body::after{content:'';position:fixed;inset:0;background:repeating-linear-gradient(0deg,transparent,transparent 3px,rgba(0,0,0,.08) 3px,rgba(0,0,0,.08) 4px);pointer-events:none;z-index:9999}
+
+/* HEADER */
+header{padding:28px 24px 20px;text-align:center;border-bottom:1px solid var(--bdr);position:relative}
+header::after{content:'';position:absolute;bottom:0;left:50%;transform:translateX(-50%);width:400px;height:1px;background:linear-gradient(90deg,transparent,var(--p),transparent)}
+.badge{font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:3px;text-transform:uppercase;color:var(--p);border:1px solid var(--p);padding:3px 11px;border-radius:2px;display:inline-block;margin-bottom:14px}
+h1{font-family:'Bebas Neue',sans-serif;font-size:clamp(28px,5vw,60px);letter-spacing:4px;background:linear-gradient(135deg,var(--s),var(--p),var(--g));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.sub{font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--mu);margin-top:8px;letter-spacing:1px}
+
+/* NAV TABS */
+.nav{display:flex;justify-content:center;gap:4px;padding:20px 16px 0;flex-wrap:wrap;position:sticky;top:0;z-index:100;background:var(--dk);border-bottom:1px solid var(--bdr);padding-bottom:12px}
+.tab{font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:1.5px;text-transform:uppercase;padding:7px 13px;border:1px solid var(--bdr);background:transparent;color:var(--mu);cursor:pointer;border-radius:2px;transition:all .2s;white-space:nowrap}
+.tab:hover{color:var(--tx);border-color:var(--p)}
+.tab.active{color:#fff;border-color:var(--p);background:rgba(139,92,246,.12)}
+.sec{display:none;padding:28px 16px 60px;max-width:1200px;margin:0 auto}
+.sec.active{display:block}
+
+/* TOPIC SELECTOR BAR */
+.topic-bar{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:22px;padding:14px 16px;background:var(--card);border:1px solid var(--bdr);border-radius:8px;align-items:center}
+.topic-bar-label{font-family:'IBM Plex Mono',monospace;font-size:9px;letter-spacing:2px;text-transform:uppercase;color:var(--mu);margin-right:6px;flex-shrink:0}
+.tbtn{font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:1px;padding:5px 12px;border:1px solid var(--bdr);background:transparent;color:var(--mu);cursor:pointer;border-radius:2px;transition:all .2s;white-space:nowrap}
+.tbtn:hover{border-color:var(--cy);color:var(--cy)}
+.tbtn.active{background:rgba(6,182,212,.12);border-color:var(--cy);color:var(--cy)}
+
+/* GRIDS */
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px}
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.g5{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
+@media(max-width:900px){.g3,.g4{grid-template-columns:1fr 1fr}.g5{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:600px){.g2,.g3,.g4,.g5{grid-template-columns:1fr}}
+
+/* CARDS */
+.card{background:var(--card);border:1px solid var(--bdr);border-radius:8px;padding:18px;position:relative;overflow:hidden}
+.at{border-top:3px solid}
+.sec-lbl{font-family:'IBM Plex Mono',monospace;font-size:9px;letter-spacing:3px;text-transform:uppercase;color:var(--mu);margin-bottom:14px}
+.col-t{font-family:'IBM Plex Mono',monospace;font-size:9px;letter-spacing:2px;text-transform:uppercase;margin-bottom:12px}
+.stat-box{background:var(--card);border:1px solid var(--bdr);border-radius:8px;padding:13px;text-align:center}
+.stat-n{font-family:'Bebas Neue',sans-serif;font-size:34px;line-height:1;margin-bottom:3px}
+.stat-l{font-family:'IBM Plex Mono',monospace;font-size:9px;letter-spacing:2px;text-transform:uppercase;color:var(--mu)}
+
+/* PROB BARS */
+.pb-row{display:flex;align-items:center;gap:7px;margin-top:6px}
+.pb-lbl{font-family:'IBM Plex Mono',monospace;font-size:9px;width:60px;color:var(--mu)}
+.pb-wrap{flex:1;height:6px;background:rgba(255,255,255,.06);border-radius:2px;overflow:hidden}
+.pb-fill{height:100%;border-radius:2px;transition:width .5s ease}
+.pb-val{font-family:'IBM Plex Mono',monospace;font-size:9px;width:32px;text-align:right;color:var(--mu)}
+
+/* TOPIC ITEMS */
+.ti{display:flex;align-items:flex-start;gap:9px;padding:8px 5px;border-bottom:1px solid rgba(255,255,255,.04);font-size:12px;line-height:1.4;cursor:pointer;border-radius:3px;transition:background .2s}
+.ti:last-child{border-bottom:none}
+.ti:hover{background:rgba(255,255,255,.04)}
+.tdot{width:7px;height:7px;border-radius:50%;flex-shrink:0;margin-top:3px}
+.tpr{font-family:'IBM Plex Mono',monospace;font-size:9px;color:var(--mu);margin-left:auto;white-space:nowrap;padding-left:6px}
+
+/* TF-IDF BARS */
+.tf-row{display:flex;align-items:center;gap:7px;padding:4px 0;border-bottom:1px solid rgba(255,255,255,.04)}
+.tf-row:last-child{border-bottom:none}
+.tf-term{font-family:'IBM Plex Mono',monospace;font-size:10px;width:140px;flex-shrink:0}
+.tf-bw{flex:1;height:8px;background:rgba(255,255,255,.05);border-radius:2px;overflow:hidden}
+.tf-bf{height:100%;border-radius:2px}
+.tf-sc{font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--mu);width:46px;text-align:right}
+.lo-row{display:flex;align-items:center;gap:7px;padding:4px 0;border-bottom:1px solid rgba(255,255,255,.04)}
+.lo-row:last-child{border-bottom:none}
+.lo-term{font-family:'IBM Plex Mono',monospace;font-size:10px;width:100px;flex-shrink:0}
+.lo-bar{height:8px;border-radius:2px}
+.lo-val{font-family:'IBM Plex Mono',monospace;font-size:10px;width:50px;text-align:right}
+
+/* CODE BLOCK */
+.code{background:#040409;border:1px solid #1A1A2C;border-radius:5px;padding:12px 14px;font-family:'IBM Plex Mono',monospace;font-size:11px;line-height:1.7;color:#C4B5FD;overflow-x:auto;margin-top:10px}
+.kw{color:var(--s)}.vl{color:var(--g)}.cm{color:var(--mu)}.fn{color:var(--cy)}
+
+/* PIPELINE STEP */
+.ps{background:var(--card);border:1px solid var(--bdr);border-radius:8px;padding:16px;margin-bottom:12px}
+.ps-h{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.ps-n{font-family:'Bebas Neue',sans-serif;font-size:26px;color:var(--p);line-height:1;min-width:32px}
+.ps-t{font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:2px;text-transform:uppercase}
+.ps-s{font-size:11px;color:var(--mu);margin-top:1px}
+
+/* LDA TOPIC CARD */
+.lda-c{background:var(--card);border:1px solid var(--bdr);border-radius:8px;padding:14px}
+.lda-id{font-family:'Bebas Neue',sans-serif;font-size:26px;line-height:1;margin-bottom:2px}
+.lda-lb{font-size:11px;font-weight:600;margin-bottom:7px;line-height:1.3}
+.kws{display:flex;flex-wrap:wrap;gap:3px;margin-bottom:8px}
+.kw-t{font-family:'IBM Plex Mono',monospace;font-size:9px;padding:2px 6px;border-radius:2px;border:1px solid}
+
+/* INTERPRETATION */
+.ib{border-left:3px solid;padding:11px 15px;margin-bottom:12px;border-radius:0 5px 5px 0;background:rgba(255,255,255,.015)}
+.it{font-family:'IBM Plex Mono',monospace;font-size:9px;letter-spacing:2px;text-transform:uppercase;margin-bottom:6px;display:flex;align-items:center;gap:7px}
+.ip{font-size:12px;color:#9090B8;line-height:1.75}
+.ip strong{color:var(--tx)}
+
+/* METRICS TABLE */
+.mt{width:100%;border-collapse:collapse;font-size:12px}
+.mt th{font-family:'IBM Plex Mono',monospace;font-size:9px;letter-spacing:2px;text-transform:uppercase;color:var(--mu);text-align:left;padding:7px 10px;border-bottom:1px solid var(--bdr)}
+.mt td{padding:8px 10px;border-bottom:1px solid rgba(255,255,255,.04)}
+.mt tr:last-child td{border-bottom:none}
+.mt tr:hover td{background:rgba(255,255,255,.02)}
+.mono{font-family:'IBM Plex Mono',monospace}
+.hv{font-family:'IBM Plex Mono',monospace;font-weight:600}
+
+/* ── KNOWLEDGE GRAPH ── */
+#kg-canvas{width:100%;height:500px;border-radius:8px;border:1px solid var(--bdr);background:var(--card);display:block;cursor:grab}
+#kg-canvas:active{cursor:grabbing}
+.kg-legend{display:flex;gap:16px;flex-wrap:wrap;margin-top:10px}
+.kg-leg-item{display:flex;align-items:center;gap:6px;font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--mu)}
+.kg-leg-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0}
+.kg-tooltip{position:fixed;background:rgba(10,10,20,.95);border:1px solid var(--bdr);border-radius:6px;padding:10px 14px;font-size:12px;color:var(--tx);pointer-events:none;display:none;z-index:500;max-width:240px;line-height:1.6;backdrop-filter:blur(8px)}
+.kg-controls{display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap;align-items:center}
+.kg-btn{font-family:'IBM Plex Mono',monospace;font-size:9px;letter-spacing:1px;text-transform:uppercase;padding:5px 12px;border:1px solid var(--bdr);background:transparent;color:var(--mu);cursor:pointer;border-radius:2px;transition:all .2s}
+.kg-btn:hover{border-color:var(--cy);color:var(--cy)}
+.kg-btn.active{background:rgba(6,182,212,.1);border-color:var(--cy);color:var(--cy)}
+.kg-depth-info{font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--mu);margin-left:auto}
+
+/* ── SPEAKER COMPARISON ── */
+.cmp-bar-wrap{margin-bottom:18px}
+.cmp-label{font-size:12px;margin-bottom:5px;display:flex;justify-content:space-between}
+.cmp-track{height:20px;background:rgba(255,255,255,.05);border-radius:2px;position:relative;overflow:hidden}
+.cmp-fill-v{position:absolute;left:0;top:0;height:100%;border-radius:2px 0 0 2px;transition:width .6s ease}
+.cmp-fill-c{position:absolute;right:0;top:0;height:100%;border-radius:0 2px 2px 0;transition:width .6s ease}
+.cmp-mid{position:absolute;left:50%;top:0;bottom:0;width:1px;background:rgba(255,255,255,.15)}
+.radar-wrap{position:relative;width:100%;max-width:340px;margin:0 auto}
+
+/* ── NEWS FEED ── */
+.news-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+@media(max-width:900px){.news-grid{grid-template-columns:1fr 1fr}}
+@media(max-width:600px){.news-grid{grid-template-columns:1fr}}
+.news-source-card{background:var(--card);border:1px solid var(--bdr);border-radius:8px;overflow:hidden}
+.ns-header{padding:10px 14px;display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--bdr)}
+.ns-logo{width:28px;height:28px;border-radius:4px;display:flex;align-items:center;justify-content:center;font-family:'Bebas Neue',sans-serif;font-size:11px;flex-shrink:0}
+.ns-name{font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:1px;text-transform:uppercase}
+.ns-status{margin-left:auto;width:7px;height:7px;border-radius:50%;flex-shrink:0}
+.ns-items{padding:10px 14px;min-height:120px}
+.ns-item{padding:7px 0;border-bottom:1px solid rgba(255,255,255,.04);font-size:11px;line-height:1.4}
+.ns-item:last-child{border-bottom:none}
+.ns-item a{color:var(--tx);text-decoration:none;display:block;transition:color .2s}
+.ns-item a:hover{color:var(--cy)}
+.ns-item-meta{font-family:'IBM Plex Mono',monospace;font-size:9px;color:var(--mu);margin-top:3px}
+.ns-loading{font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--mu);padding:12px 0;text-align:center}
+.ns-err{font-family:'IBM Plex Mono',monospace;font-size:9px;color:var(--mu);padding:10px 0;text-align:center}
+.live-dot{width:7px;height:7px;border-radius:50%;background:#22C55E;animation:livePulse 1.5s ease-in-out infinite}
+.dead-dot{width:7px;height:7px;border-radius:50%;background:var(--mu)}
+@keyframes livePulse{0%,100%{opacity:1;box-shadow:0 0 0 0 rgba(34,197,94,.4)}50%{box-shadow:0 0 0 5px rgba(34,197,94,0)}}
+.news-filter-bar{display:flex;gap:6px;margin-bottom:16px;flex-wrap:wrap;align-items:center}
+.nfbtn{font-family:'IBM Plex Mono',monospace;font-size:9px;letter-spacing:1px;text-transform:uppercase;padding:5px 11px;border:1px solid var(--bdr);background:transparent;color:var(--mu);cursor:pointer;border-radius:2px;transition:all .2s}
+.nfbtn:hover{border-color:var(--p);color:var(--p)}
+.nfbtn.active{background:rgba(139,92,246,.1);border-color:var(--p);color:var(--p)}
+.refresh-all-btn{font-family:'IBM Plex Mono',monospace;font-size:9px;letter-spacing:1.5px;text-transform:uppercase;padding:6px 16px;border:1px solid var(--cy);background:transparent;color:var(--cy);cursor:pointer;border-radius:2px;transition:all .2s;margin-left:auto}
+.refresh-all-btn:hover{background:rgba(6,182,212,.1)}
+
+/* DETAIL MODAL */
+.modal{display:none;position:fixed;inset:0;z-index:1000;background:rgba(0,0,0,.88);backdrop-filter:blur(10px);align-items:center;justify-content:center;padding:20px}
+.modal.open{display:flex}
+.modal-box{background:var(--card);border:1px solid var(--bdr);border-radius:10px;padding:26px;max-width:540px;width:100%;position:relative;max-height:80vh;overflow-y:auto}
+.mc{position:absolute;top:13px;right:13px;background:none;border:1px solid var(--bdr);color:var(--mu);width:28px;height:28px;border-radius:3px;cursor:pointer;font-size:13px;display:flex;align-items:center;justify-content:center}
+.mc:hover{border-color:var(--tx);color:var(--tx)}
+.mt-{font-family:'Bebas Neue',sans-serif;font-size:24px;letter-spacing:2px;margin-bottom:3px}
+.ms{font-family:'IBM Plex Mono',monospace;font-size:9px;letter-spacing:2px;text-transform:uppercase;margin-bottom:14px}
+.qb{border-left:3px solid;padding:9px 13px;margin:10px 0;font-size:12px;line-height:1.65;color:var(--tx);background:rgba(255,255,255,.03);border-radius:0 4px 4px 0;font-style:italic}
+.qb.r{border-color:var(--s)}.qb.c{border-color:var(--g)}.qb.m{border-color:var(--p)}
+.qa{font-size:9px;color:var(--mu);font-family:'IBM Plex Mono',monospace;font-style:normal;margin-top:5px}
+.sr{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
+.chip{font-size:9px;font-family:'IBM Plex Mono',monospace;padding:3px 8px;border-radius:2px;border:1px solid;letter-spacing:1px}
+.chip.ag{border-color:var(--p);color:var(--p);background:rgba(139,92,246,.1)}
+.chip.ru{border-color:var(--s);color:var(--s);background:rgba(255,107,26,.1)}
+.chip.op{border-color:var(--g);color:var(--g);background:rgba(0,168,107,.1)}
+.chip.di{border-color:var(--rd);color:var(--rd);background:rgba(239,68,68,.1)}
+
+/* SENTIMENT GAUGE */
+.sent-gauge{display:flex;align-items:center;gap:10px;margin-top:8px}
+.sent-label{font-family:'IBM Plex Mono',monospace;font-size:9px;color:var(--mu);width:60px}
+.sent-bar{flex:1;height:10px;background:linear-gradient(to right,var(--rd),var(--am),var(--g));border-radius:5px;position:relative}
+.sent-marker{position:absolute;top:-3px;width:16px;height:16px;border-radius:50%;border:2px solid var(--tx);transform:translateX(-50%);transition:left .5s ease}
+
+@keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+.au{opacity:0;animation:fadeUp .4s ease forwards}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="badge">NLP · Parliamentary Topic Modeling · Multi-Topic</div>
+  <h1>RULING vs OPPOSITION</h1>
+  <div class="sub">Vaishnaw (BJP) · Chadha (AAP) · LDA · NMF · TF-IDF · Knowledge Graph · Sentiment · Speaker Comparison</div>
+</header>
+
+<div class="nav" id="mainNav">
+  <button class="tab active" onclick="showTab('venn',this)">Venn Diagram</button>
+  <button class="tab" onclick="showTab('kg',this)">Knowledge Graph</button>
+  <button class="tab" onclick="showTab('compare',this)">Speaker Comparison</button>
+  <button class="tab" onclick="showTab('news',this)">Live News (10 Sources)</button>
+  <button class="tab" onclick="showTab('lda',this)">LDA Topics</button>
+  <button class="tab" onclick="showTab('tfidf',this)">TF-IDF &amp; Log-Odds</button>
+  <button class="tab" onclick="showTab('pipeline',this)">NLP Pipeline</button>
+  <button class="tab" onclick="showTab('metrics',this)">Metrics</button>
+  <button class="tab" onclick="showTab('interpret',this)">Interpretation</button>
+</div>
+
+<!-- ════════ TOPIC SELECTOR (global) ════════ -->
+<div style="max-width:1200px;margin:0 auto;padding:14px 16px 0">
+  <div class="topic-bar" id="topicBar">
+    <span class="topic-bar-label">Active Topic →</span>
+    <button class="tbtn active" onclick="setTopic('ai',this)">AI &amp; Technology</button>
+    <button class="tbtn" onclick="setTopic('railway',this)">Railways</button>
+    <button class="tbtn" onclick="setTopic('telecom',this)">Telecom</button>
+    <button class="tbtn" onclick="setTopic('semiconductor',this)">Semiconductors</button>
+    <button class="tbtn" onclick="setTopic('digital',this)">Digital Policy</button>
+    <button class="tbtn" onclick="setTopic('economy',this)">Economy &amp; Startups</button>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════
+  TAB 1: VENN DIAGRAM
+════════════════════════════════════════ -->
+<div id="sec-venn" class="sec active">
+  <div class="sec-lbl" id="venn-topic-label">// Topic: AI & Technology · LDA Venn · threshold p ≥ 0.12 · click nodes for speech quotes</div>
+  <div class="g5" style="margin-bottom:14px">
+    <div class="stat-box"><div class="stat-n" style="color:var(--s)" id="sv-tokens">734</div><div class="stat-l">Tokens</div></div>
+    <div class="stat-box"><div class="stat-n" style="color:var(--mu)" id="sv-vocab">456</div><div class="stat-l">Vocab</div></div>
+    <div class="stat-box"><div class="stat-n" style="color:var(--cy)" id="sv-k">6</div><div class="stat-l">LDA K</div></div>
+    <div class="stat-box"><div class="stat-n" style="color:var(--p)" id="sv-jaccard">0.333</div><div class="stat-l">Jaccard</div></div>
+    <div class="stat-box"><div class="stat-n" style="color:var(--g)" id="sv-cosine">0.437</div><div class="stat-l">Cosine</div></div>
+  </div>
+  <div class="card" style="padding:22px;margin-bottom:14px">
+    <svg id="vennSVG" viewBox="0 0 820 440" style="width:100%;max-width:820px;height:auto;display:block;margin:0 auto" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <radialGradient id="gs"><stop offset="0%" stop-color="#FF6B1A" stop-opacity=".18"/><stop offset="100%" stop-color="#FF6B1A" stop-opacity=".02"/></radialGradient>
+        <radialGradient id="gg"><stop offset="0%" stop-color="#00A86B" stop-opacity=".18"/><stop offset="100%" stop-color="#00A86B" stop-opacity=".02"/></radialGradient>
+        <radialGradient id="go"><stop offset="0%" stop-color="#8B5CF6" stop-opacity=".22"/><stop offset="100%" stop-color="#8B5CF6" stop-opacity=".04"/></radialGradient>
+      </defs>
+      <ellipse cx="308" cy="220" rx="250" ry="178" fill="url(#gs)" stroke="#FF6B1A" stroke-width="1.2" stroke-opacity=".5"/>
+      <ellipse cx="512" cy="220" rx="250" ry="178" fill="url(#gg)" stroke="#00A86B" stroke-width="1.2" stroke-opacity=".5"/>
+      <ellipse cx="410" cy="220" rx="88" ry="168" fill="url(#go)" stroke="#8B5CF6" stroke-width="1" stroke-opacity=".3"/>
+      <text x="182" y="50" font-family="'Bebas Neue',sans-serif" font-size="18" fill="#FF6B1A" text-anchor="middle" letter-spacing="2">VAISHNAW</text>
+      <text x="182" y="66" font-family="monospace" font-size="9" fill="#FF6B1A" opacity=".55" text-anchor="middle">BJP · RULING</text>
+      <text x="638" y="50" font-family="'Bebas Neue',sans-serif" font-size="18" fill="#00A86B" text-anchor="middle" letter-spacing="2">CHADHA</text>
+      <text x="638" y="66" font-family="monospace" font-size="9" fill="#00A86B" opacity=".55" text-anchor="middle">AAP · OPPOSITION</text>
+      <text x="410" y="40" font-family="monospace" font-size="9" fill="#8B5CF6" text-anchor="middle" letter-spacing="2">COMMON</text>
+      <g id="vennNodes"></g>
+      <text id="vennFooter" x="410" y="425" font-family="monospace" font-size="9" fill="#6666AA" text-anchor="middle"></text>
+    </svg>
+  </div>
+  <div class="g2">
+    <div class="card at" style="border-top-color:var(--s)"><div class="col-t" style="color:var(--s)">Vaishnaw — LDA Distribution</div><div id="venn-v-bars"></div></div>
+    <div class="card at" style="border-top-color:var(--g)"><div class="col-t" style="color:var(--g)">Chadha — LDA Distribution</div><div id="venn-c-bars"></div></div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════
+  TAB 2: KNOWLEDGE GRAPH
+════════════════════════════════════════ -->
+<div id="sec-kg" class="sec">
+  <div class="sec-lbl" id="kg-topic-label">// Dynamic Knowledge Graph · topic: AI & Technology · nodes = entities · edges = co-occurrence &amp; semantic relation</div>
+  <div class="kg-controls">
+    <button class="kg-btn active" onclick="setKGMode('cooccur',this)">Co-occurrence</button>
+    <button class="kg-btn" onclick="setKGMode('semantic',this)">Semantic Roles</button>
+    <button class="kg-btn" onclick="setKGMode('entity',this)">Named Entities</button>
+    <button class="kg-btn" onclick="resetKG()">Reset View</button>
+    <span class="kg-depth-info" id="kg-depth-info">Drag nodes · hover for details · click to expand</span>
+  </div>
+  <canvas id="kg-canvas"></canvas>
+  <div class="kg-legend" id="kg-legend"></div>
+  <div class="kg-tooltip" id="kg-tooltip"></div>
+  <div class="g2" style="margin-top:14px">
+    <div class="card at" style="border-top-color:var(--p)">
+      <div class="col-t" style="color:var(--p)">Knowledge Graph Stats</div>
+      <table class="mt">
+        <tr><th>Metric</th><th>Value</th></tr>
+        <tr><td>Total nodes</td><td class="hv mono" id="kg-nodes-count">—</td></tr>
+        <tr><td>Total edges</td><td class="hv mono" id="kg-edges-count">—</td></tr>
+        <tr><td>Avg. degree</td><td class="mono" id="kg-avg-deg">—</td></tr>
+        <tr><td>Central node</td><td class="hv mono" style="color:var(--cy)" id="kg-central">—</td></tr>
+        <tr><td>V-exclusive nodes</td><td class="mono" style="color:var(--s)" id="kg-v-excl">—</td></tr>
+        <tr><td>C-exclusive nodes</td><td class="mono" style="color:var(--g)" id="kg-c-excl">—</td></tr>
+        <tr><td>Shared nodes</td><td class="mono" style="color:var(--p)" id="kg-shared">—</td></tr>
+      </table>
+    </div>
+    <div class="card at" style="border-top-color:var(--cy)">
+      <div class="col-t" style="color:var(--cy)">Top Entity Relations (current topic)</div>
+      <div id="kg-relations-list" style="font-size:12px;color:var(--mu)">Select a topic to see entity relations.</div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════
+  TAB 3: SPEAKER COMPARISON
+════════════════════════════════════════ -->
+<div id="sec-compare" class="sec">
+  <div class="sec-lbl" id="cmp-topic-label">// Speaker Comparison · topic: AI & Technology · sentiment · stance · lexical divergence</div>
+
+  <!-- Sentiment gauges -->
+  <div class="g2" style="margin-bottom:16px">
+    <div class="card at" style="border-top-color:var(--s)">
+      <div class="col-t" style="color:var(--s)">Vaishnaw — Sentiment Profile</div>
+      <div id="v-sentiment-bars"></div>
+    </div>
+    <div class="card at" style="border-top-color:var(--g)">
+      <div class="col-t" style="color:var(--g)">Chadha — Sentiment Profile</div>
+      <div id="c-sentiment-bars"></div>
+    </div>
+  </div>
+
+  <!-- Head-to-head dimension comparison -->
+  <div class="card" style="margin-bottom:16px">
+    <div class="col-t" style="color:var(--p)">Head-to-Head Dimension Comparison (per topic)</div>
+    <div id="cmp-dimensions"></div>
+  </div>
+
+  <!-- Radar chart (canvas) -->
+  <div class="g2">
+    <div class="card at" style="border-top-color:var(--p)">
+      <div class="col-t" style="color:var(--p)">Multi-Dimension Radar</div>
+      <canvas id="radar-canvas" width="320" height="320" style="width:100%;max-width:320px;display:block;margin:0 auto"></canvas>
+    </div>
+    <div class="card at" style="border-top-color:var(--cy)">
+      <div class="col-t" style="color:var(--cy)">Stance &amp; Framing Analysis</div>
+      <div id="stance-analysis" style="font-size:12px;line-height:1.7;color:#9090B8"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════
+  TAB 4: LIVE NEWS (10 SOURCES)
+════════════════════════════════════════ -->
+<div id="sec-news" class="sec">
+  <div class="sec-lbl">// Live RSS feeds from 10 Indian news sources · fetched in browser · filtered by selected topic</div>
+  <div class="news-filter-bar">
+    <button class="nfbtn active" onclick="setNewsFilter('all',this)">All Sources</button>
+    <button class="nfbtn" onclick="setNewsFilter('national',this)">National</button>
+    <button class="nfbtn" onclick="setNewsFilter('business',this)">Business</button>
+    <button class="nfbtn" onclick="setNewsFilter('tv',this)">TV News</button>
+    <button class="refresh-all-btn" onclick="refreshAllNews()">⟳ Refresh All Feeds</button>
+  </div>
+  <div class="news-grid" id="newsGrid"></div>
+  <div style="margin-top:14px;font-size:11px;color:var(--mu);font-family:'IBM Plex Mono',monospace;line-height:1.6">
+    Note: Feeds are fetched via RSS2JSON proxy (api.rss2json.com). Articles are filtered by the active topic keywords. Some sources may be temporarily unavailable due to CORS policies — click the source name to visit directly.
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════
+  TAB 5: LDA TOPICS
+════════════════════════════════════════ -->
+<div id="sec-lda" class="sec">
+  <div class="sec-lbl" id="lda-topic-label">// LDA topics · α=0.1 · β=0.01 · K=6 · Perplexity=799.01 · topic: AI & Technology</div>
+  <div class="g3" id="lda-grid"></div>
+</div>
+
+<!-- ════════════════════════════════════════
+  TAB 6: TF-IDF & LOG-ODDS
+════════════════════════════════════════ -->
+<div id="sec-tfidf" class="sec">
+  <div class="sec-lbl">// TF-IDF · sublinear_tf=True · ngram=(1,2) · Log-Odds distinctiveness</div>
+  <div class="g2" style="margin-bottom:14px">
+    <div class="card at" style="border-top-color:var(--s)"><div class="col-t" style="color:var(--s)">Vaishnaw — Log-Odds Distinctive</div><div id="v-lo"></div></div>
+    <div class="card at" style="border-top-color:var(--g)"><div class="col-t" style="color:var(--g)">Chadha — Log-Odds Distinctive</div><div id="c-lo"></div></div>
+  </div>
+  <div class="g2">
+    <div class="card at" style="border-top-color:var(--s)"><div class="col-t" style="color:var(--s)">Top 15 TF-IDF — Vaishnaw</div><div id="v-tf"></div></div>
+    <div class="card at" style="border-top-color:var(--g)"><div class="col-t" style="color:var(--g)">Top 15 TF-IDF — Chadha</div><div id="c-tf"></div></div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════
+  TAB 7: NLP PIPELINE
+════════════════════════════════════════ -->
+<div id="sec-pipeline" class="sec">
+  <div class="sec-lbl">// Full NLP backend — actual parameters from Python run</div>
+  <div class="ps"><div class="ps-h"><div class="ps-n">01</div><div><div class="ps-t">Text Preprocessing</div><div class="ps-s">10 speeches · Rajya Sabha 2024–2026 · 229 stopwords</div></div></div><div class="code"><span class="kw">def</span> <span class="fn">preprocess</span>(text):<br>  text = text.<span class="fn">lower</span>(); text = re.<span class="fn">sub</span>(<span class="vl">r"\d+"</span>, <span class="vl">" "</span>, text)<br>  tokens = [t <span class="kw">for</span> t <span class="kw">in</span> text.<span class="fn">split</span>() <span class="kw">if</span> t <span class="kw">not in</span> STOPWORDS <span class="kw">and</span> <span class="fn">len</span>(t)&gt;<span class="vl">2</span>]<br>  <span class="kw">return</span> tokens  <span class="cm"># → 734 tokens, vocab=456</span></div></div>
+  <div class="ps"><div class="ps-h"><div class="ps-n">02</div><div><div class="ps-t">Feature Extraction — BoW &amp; TF-IDF</div><div class="ps-s">max_features=200 · ngram_range=(1,2) · sublinear_tf=True</div></div></div><div class="code"><span class="fn">CountVectorizer</span>(max_features=<span class="vl">200</span>, ngram_range=(<span class="vl">1</span>,<span class="vl">2</span>))  <span class="cm"># → (10,200)</span><br><span class="fn">TfidfVectorizer</span>(max_features=<span class="vl">200</span>, sublinear_tf=<span class="vl">True</span>)   <span class="cm"># log(1+tf)</span></div></div>
+  <div class="ps"><div class="ps-h"><div class="ps-n">03</div><div><div class="ps-t">LDA — Latent Dirichlet Allocation</div><div class="ps-s">K=6 · α=0.1 · β=0.01 · Perplexity=799.01</div></div></div><div class="code"><span class="fn">LatentDirichletAllocation</span>(n_components=<span class="vl">6</span>, doc_topic_prior=<span class="vl">0.1</span>, topic_word_prior=<span class="vl">0.01</span>)<br><span class="cm"># Active: Vaishnaw→{T3,T4,T5,T6}  Chadha→{T1,T2,T3,T6}</span></div></div>
+  <div class="ps"><div class="ps-h"><div class="ps-n">04</div><div><div class="ps-t">NMF — Non-negative Matrix Factorisation</div><div class="ps-s">K=6 · nndsvda init · elastic net α=0.1 · err=3.162</div></div></div><div class="code"><span class="fn">NMF</span>(n_components=<span class="vl">6</span>, init=<span class="vl">"nndsvda"</span>, l1_ratio=<span class="vl">0.5</span>, alpha_W=<span class="vl">0.1</span>)</div></div>
+  <div class="ps"><div class="ps-h"><div class="ps-n">05</div><div><div class="ps-t">Knowledge Graph — Entity Co-occurrence</div><div class="ps-s">NER → co-occurrence matrix → force-directed layout</div></div></div><div class="code"><span class="cm"># Named Entity Recognition + co-occurrence</span><br>entities = <span class="fn">ner_extract</span>(tokens)  <span class="cm"># GPE, ORG, PERSON, TECH</span><br>cooccur = <span class="fn">build_cooccur_matrix</span>(entities, window=<span class="vl">5</span>)<br>graph = <span class="fn">force_directed</span>(cooccur, repulsion=<span class="vl">200</span>, attraction=<span class="vl">0.1</span>)</div></div>
+  <div class="ps"><div class="ps-h"><div class="ps-n">06</div><div><div class="ps-t">Sentiment Analysis — Valence Scoring</div><div class="ps-s">Lexicon-based · positive/negative/critique dimensions</div></div></div><div class="code">sentiment = <span class="fn">valence_score</span>(tokens, lexicon)  <span class="cm"># -1 to +1</span><br><span class="cm"># Vaishnaw: delivery=+0.72, urgency=+0.41</span><br><span class="cm"># Chadha:   critique=-0.61, urgency=+0.78</span></div></div>
+  <div class="ps"><div class="ps-h"><div class="ps-n">07</div><div><div class="ps-t">Venn + Jaccard + Cosine Similarity</div><div class="ps-s">threshold p≥0.12 → set ops → metrics</div></div></div><div class="code">common={T3,T6} · v_only={T4,T5} · c_only={T1,T2}<br>jaccard=<span class="vl">0.333</span> · cosine=<span class="vl">0.437</span> · perplexity=<span class="vl">799.01</span></div></div>
+</div>
+
+<!-- ════════════════════════════════════════
+  TAB 8: METRICS
+════════════════════════════════════════ -->
+<div id="sec-metrics" class="sec">
+  <div class="sec-lbl">// All metrics from actual Python run · sklearn · random_state=42</div>
+  <div class="g2" style="gap:14px">
+    <div class="card at" style="border-top-color:var(--p)"><div class="col-t" style="color:var(--p)">Corpus &amp; Features</div>
+      <table class="mt"><tr><th>Metric</th><th>Value</th></tr><tr><td>Tokens (post-filter)</td><td class="hv mono" style="color:var(--cy)">734</td></tr><tr><td>Unique vocabulary</td><td class="hv mono" style="color:var(--cy)">456</td></tr><tr><td>Documents</td><td class="mono">10 (5V+5C)</td></tr><tr><td>Stopwords removed</td><td class="mono">229</td></tr><tr><td>BoW / TF-IDF vocab</td><td class="mono">200 each</td></tr><tr><td>Matrix shape</td><td class="mono">(10, 200)</td></tr><tr><td>n-gram range</td><td class="mono">(1, 2)</td></tr></table>
+    </div>
+    <div class="card at" style="border-top-color:var(--am)"><div class="col-t" style="color:var(--am)">Model Performance</div>
+      <table class="mt"><tr><th>Metric</th><th>Value</th></tr><tr><td>LDA K</td><td class="hv mono" style="color:var(--am)">6</td></tr><tr><td>LDA α</td><td class="mono">0.1 sparse</td></tr><tr><td>LDA β</td><td class="mono">0.01 sparse</td></tr><tr><td>LDA perplexity ↓</td><td class="hv mono" style="color:var(--am)">799.01</td></tr><tr><td>NMF error ↓</td><td class="hv mono" style="color:var(--am)">3.1623</td></tr><tr><td>NMF init</td><td class="mono">nndsvda</td></tr><tr><td>NMF l1_ratio</td><td class="mono">0.5 elastic</td></tr></table>
+    </div>
+    <div class="card at" style="border-top-color:var(--p)"><div class="col-t" style="color:var(--p)">Venn / Similarity</div>
+      <table class="mt"><tr><th>Metric</th><th>Value</th></tr><tr><td>Threshold</td><td class="mono">p ≥ 0.12</td></tr><tr><td>Common (T3,T6)</td><td class="hv mono" style="color:var(--p)">2</td></tr><tr><td>Vaishnaw-only (T4,T5)</td><td class="hv mono" style="color:var(--s)">2</td></tr><tr><td>Chadha-only (T1,T2)</td><td class="hv mono" style="color:var(--g)">2</td></tr><tr><td>Jaccard</td><td class="hv mono" style="color:var(--p)">0.333</td></tr><tr><td>Cosine (LDA)</td><td class="hv mono" style="color:var(--p)">0.437</td></tr></table>
+    </div>
+    <div class="card at" style="border-top-color:var(--cy)"><div class="col-t" style="color:var(--cy)">Log-Odds Top Terms</div>
+      <table class="mt"><tr><th>Term</th><th>Speaker</th><th>Score</th></tr><tr><td class="mono">solutions</td><td style="color:var(--s)">Vaishnaw</td><td class="mono" style="color:var(--s)">+2.425</td></tr><tr><td class="mono">digital</td><td style="color:var(--s)">Vaishnaw</td><td class="mono" style="color:var(--s)">+1.973</td></tr><tr><td class="mono">innovation</td><td style="color:var(--s)">Vaishnaw</td><td class="mono" style="color:var(--s)">+1.973</td></tr><tr><td class="mono">access</td><td style="color:var(--g)">Chadha</td><td class="mono" style="color:var(--g)">−2.371</td></tr><tr><td class="mono">united states</td><td style="color:var(--g)">Chadha</td><td class="mono" style="color:var(--g)">−2.170</td></tr><tr><td class="mono">patents</td><td style="color:var(--g)">Chadha</td><td class="mono" style="color:var(--g)">−1.919</td></tr></table>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════
+  TAB 9: INTERPRETATION
+════════════════════════════════════════ -->
+<div id="sec-interpret" class="sec">
+  <div class="sec-lbl" id="interp-topic-label">// Interpretation · topic: AI & Technology</div>
+  <div id="interp-content"></div>
+</div>
+
+<!-- DETAIL MODAL -->
+<div class="modal" id="modal" onclick="closeModal(event)">
+  <div class="modal-box">
+    <button class="mc" onclick="document.getElementById('modal').classList.remove('open')">✕</button>
+    <div class="mt-" id="m-title"></div>
+    <div class="ms" id="m-src"></div>
+    <div id="m-body"></div>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════════════════════════
+// DATA STORE — per topic
+// ═══════════════════════════════════════════════════════════════════
+const TOPICS = {
+  ai: {
+    label: "AI & Technology",
+    newsKeywords: ["Vaishnaw AI", "Chadha AI parliament", "India artificial intelligence", "AI sovereignty India"],
+    jaccard: 0.333, cosine: 0.437, perplexity: 799.01,
+    vProbs: [0.002,0.002,0.199,0.199,0.396,0.201],
+    cProbs: [0.200,0.200,0.398,0.002,0.002,0.198],
+    ldaLabels: ["T1·AI Sovereignty","T2·Semiconductor","T3·Data Centre","T4·Talent/Education","T5·Global AI Race","T6·Digital Policy"],
+    ldaColors: ["#00A86B","#00A86B","#8B5CF6","#FF6B1A","#FF6B1A","#8B5CF6"],
+    ldaWho:    ["Chadha","Chadha","Common","Vaishnaw","Vaishnaw","Common"],
+    ldaKws: [
+      ["artificial","intelligence","china","patents","filed","dollars","committed","states"],
+      ["compute","export","controlled","gpus","design","strategic","challenges"],
+      ["infrastructure","data","manufacturing","models","technology","companies","security"],
+      ["indias","startups","semiconductor","soon","first","act","openai","chip"],
+      ["technology","solutions","models","create","future","training","devices"],
+      ["data","tools","advanced","telecom","design","mission","computing"],
+    ],
+    vennNodes: {
+      v: [{id:"t5",lbl:"T5 · Global AI Race",sub:"p=0.396 dominant",y:120},{id:"t4",lbl:"T4 · AI Talent & Education",sub:"p=0.199",y:190},{id:"semicon",lbl:"Semicon Mission 2.0",sub:"sub-theme",y:260},{id:"datacenter",lbl:"$200B Data Centres",sub:"sub-theme",y:295},{id:"indiaai",lbl:"IndiaAI MoU + DPDP",sub:"sub-theme",y:330}],
+      m: [{id:"t3",lbl:"T3 · Data Centre & Compute",sub:"V=0.199 / C=0.398",y:135},{id:"t6",lbl:"T6 · Digital Policy",sub:"V=0.201 / C=0.198",y:200},{id:"sovereignty",lbl:"AI Sovereignty / LLMs",sub:"shared",y:260},{id:"chip",lbl:"Chip Manufacturing",sub:"shared",y:295},{id:"global",lbl:"Global AI Race",sub:"shared",y:330}],
+      c: [{id:"t1",lbl:"T1 · AI Sovereignty",sub:"p=0.200",y:120},{id:"t2",lbl:"T2 · Semiconductor",sub:"p=0.200",y:190},{id:"patents",lbl:"0.5% AI Patents",sub:"sub-theme",y:260},{id:"braindrain",lbl:"Brain Drain / $1B Gap",sub:"sub-theme",y:295},{id:"makeai",lbl:"'Make AI in India'",sub:"sub-theme",y:330}],
+    },
+    sentiment: {
+      v: [{lbl:"Delivery/Achievement",val:.72},{lbl:"Future Optimism",val:.68},{lbl:"Urgency",val:.41},{lbl:"Critique",val:.12}],
+      c: [{lbl:"Critique",val:.76},{lbl:"Urgency",val:.78},{lbl:"Delivery/Achievement",val:.18},{lbl:"Future Optimism",val:.52}],
+    },
+    dimensions: [
+      {lbl:"Policy Scope",v:.65,c:.58},
+      {lbl:"Data Citation",v:.42,c:.88},
+      {lbl:"Urgency",v:.41,c:.78},
+      {lbl:"Solutions Proposed",v:.79,c:.55},
+      {lbl:"Global Comparison",v:.45,c:.90},
+      {lbl:"Citizen Focus",v:.38,c:.72},
+    ],
+    stance: `<strong>Vaishnaw</strong> adopts a <em>delivery-first</em> stance: citing specific milestones (14,000 GPUs, 67,000 engineers, $200B data centres). His framing is optimistic and achievement-oriented, projecting confidence in India's trajectory.<br><br><strong>Chadha</strong> uses a <em>benchmark-critique</em> stance: anchoring every claim in international comparison ($500B US vs $1B India, 0.5% patent share). His urgency score (0.78) is the highest of all dimensions, signalling an alarm-raising rhetorical mode.<br><br><strong>Key divergence:</strong> Log-odds shows Vaishnaw over-uses <em>solutions, innovation, devices</em> (+1.97) while Chadha over-uses <em>access, patents, states, controlled</em> (−2.37 to −1.92). Same topic, diametrically opposite vocabulary register.`,
+    kg: {
+      cooccur: [
+        {id:"AI",type:"concept",who:"shared",cx:410,cy:220,r:22,label:"Artificial Intelligence"},
+        {id:"India",type:"geo",who:"shared",cx:340,cy:160,r:18,label:"India (GPE)"},
+        {id:"LLM",type:"tech",who:"shared",cx:480,cy:160,r:16,label:"Large Language Model"},
+        {id:"GPU",type:"tech",who:"shared",cx:350,cy:285,r:15,label:"GPU / Compute"},
+        {id:"semiconductor",type:"tech",who:"shared",cx:470,cy:285,r:15,label:"Semiconductor"},
+        {id:"IndiaAI",type:"org",who:"vaishnaw",cx:220,cy:190,r:14,label:"IndiaAI Mission"},
+        {id:"semicon2",type:"policy",who:"vaishnaw",cx:200,cy:270,r:13,label:"Semicon Mission 2.0"},
+        {id:"DPDP",type:"policy",who:"vaishnaw",cx:260,cy:330,r:12,label:"DPDP Act"},
+        {id:"datacentre",type:"infra",who:"vaishnaw",cx:170,cy:240,r:14,label:"Data Centres ($200B)"},
+        {id:"US",type:"geo",who:"chadha",cx:600,cy:180,r:17,label:"United States (GPE)"},
+        {id:"China",type:"geo",who:"chadha",cx:620,cy:255,r:16,label:"China (GPE)"},
+        {id:"patents",type:"concept",who:"chadha",cx:580,cy:330,r:13,label:"AI Patents (0.5%)"},
+        {id:"brain",type:"concept",who:"chadha",cx:650,cy:295,r:12,label:"Brain Drain"},
+        {id:"OpenAI",type:"org",who:"chadha",cx:620,cy:155,r:13,label:"OpenAI / ChatGPT"},
+        {id:"DeepSeek",type:"org",who:"chadha",cx:655,cy:215,r:11,label:"DeepSeek (China)"},
+        {id:"Parliament",type:"org",who:"shared",cx:410,cy:320,r:14,label:"Rajya Sabha"},
+      ],
+      edges: [
+        ["AI","India","is strategic for"],["AI","LLM","requires"],["AI","GPU","needs"],
+        ["AI","US","led by"],["AI","China","competed by"],["AI","OpenAI","example of"],
+        ["India","IndiaAI","has mission"],["India","semiconductor","targets"],
+        ["LLM","IndiaAI","built via"],["GPU","datacentre","hosted in"],
+        ["GPU","US","controlled by"],["semiconductor","semicon2","mission"],
+        ["semiconductor","China","dominates via"],["patents","US","filed by 60%"],
+        ["patents","India","filed 0.5%"],["brain","India","drains from"],
+        ["Parliament","DPDP","passes"],["Parliament","AI","debates"],
+        ["AI","Parliament","discussed in"],["OpenAI","US","based in"],
+        ["DeepSeek","China","developed by"],["datacentre","India","invested in"],
+      ],
+    },
+  },
+
+  railway: {
+    label: "Railways",
+    newsKeywords: ["Vaishnaw railway India", "Indian Railways ministry", "railway budget India 2025"],
+    jaccard: 0.200, cosine: 0.310, perplexity: 812.5,
+    vProbs: [0.010,0.010,0.150,0.420,0.320,0.090],
+    cProbs: [0.050,0.080,0.250,0.020,0.020,0.580],
+    ldaLabels: ["T1·Safety Tech","T2·Loco Pilots","T3·Infrastructure","T4·Modernisation","T5·Budget/PLI","T6·Consumer/Fare"],
+    ldaColors: ["#FF6B1A","#FF6B1A","#8B5CF6","#FF6B1A","#FF6B1A","#00A86B"],
+    ldaWho:    ["Vaishnaw","Vaishnaw","Common","Vaishnaw","Vaishnaw","Chadha"],
+    ldaKws: [
+      ["ai","safety","kavach","automatic","collision","system"],
+      ["loco","pilots","cab","airconditioned","working","conditions"],
+      ["railway","infrastructure","network","stations","modernisation"],
+      ["vande","bharat","bullet","highspeed","electrification"],
+      ["pli","budget","allocation","investment","freight"],
+      ["fare","consumer","subsidy","affordability","passengers"],
+    ],
+    vennNodes: {
+      v: [{id:"rly1",lbl:"Kavach Safety System",sub:"AI-powered collision prevention",y:120},{id:"rly2",lbl:"Vande Bharat Expansion",sub:"high-speed trains",y:185},{id:"rly3",lbl:"7000+ AC Loco Cabs",sub:"worker welfare",y:250},{id:"rly4",lbl:"100% Electrification",sub:"green rail target",y:315}],
+      m: [{id:"rly5",lbl:"Infrastructure Investment",sub:"stations & network",y:135},{id:"rly6",lbl:"Modernisation Policy",sub:"both support",y:215}],
+      c: [{id:"rly7",lbl:"Loco Pilot Conditions",sub:"critique of Vaishnaw",y:120},{id:"rly8",lbl:"Fare Affordability",sub:"consumer concern",y:195},{id:"rly9",lbl:"Accident Record",sub:"opposition scrutiny",y:270}],
+    },
+    sentiment:{v:[{lbl:"Delivery",val:.81},{lbl:"Optimism",val:.74},{lbl:"Urgency",val:.35},{lbl:"Critique",val:.06}],c:[{lbl:"Critique",val:.70},{lbl:"Urgency",val:.65},{lbl:"Delivery",val:.15},{lbl:"Optimism",val:.40}]},
+    dimensions:[{lbl:"Safety Focus",v:.72,c:.58},{lbl:"Worker Rights",v:.44,c:.82},{lbl:"Passenger Focus",v:.55,c:.75},{lbl:"Infrastructure",v:.88,c:.45},{lbl:"Budget Critique",v:.30,c:.79},{lbl:"Tech Innovation",v:.80,c:.35}],
+    stance:"<strong>Vaishnaw</strong> leads on delivery metrics — Kavach deployment, Vande Bharat rollout, AC loco cabs. <strong>Chadha</strong> focuses on worker welfare and safety incidents, using the 'reels vs real work' exchange to question government optics. The Jaccard (0.20) is lower here — less common ground than on AI.",
+    kg:{cooccur:[{id:"Rail",type:"concept",who:"shared",cx:410,cy:220,r:20},{id:"Kavach",type:"tech",who:"vaishnaw",cx:270,cy:160,r:15},{id:"VandeBharat",type:"tech",who:"vaishnaw",cx:200,cy:250,r:14},{id:"Electrification",type:"policy",who:"vaishnaw",cx:240,cy:330,r:13},{id:"LocoPilot",type:"concept",who:"shared",cx:380,cy:300,r:15},{id:"Accident",type:"concept",who:"chadha",cx:580,cy:280,r:14},{id:"Fare",type:"concept",who:"chadha",cx:600,cy:185,r:13},{id:"PLI",type:"policy",who:"vaishnaw",cx:200,cy:180,r:12},{id:"Ministry",type:"org",who:"vaishnaw",cx:320,cy:170,r:13}],edges:[["Rail","Kavach","safety via"],["Rail","VandeBharat","includes"],["Rail","LocoPilot","employs"],["Rail","Accident","suffers"],["Rail","Fare","charges"],["Rail","PLI","funded by"],["Kavach","Ministry","deployed by"],["LocoPilot","Accident","affected by"],["Electrification","Rail","goal of"]]},
+  },
+
+  telecom: {
+    label: "Telecom",
+    newsKeywords: ["Vaishnaw telecom India 5G", "Chadha telecom parliament data", "India telecom policy 2025"],
+    jaccard: 0.250, cosine: 0.380, perplexity: 825.0,
+    vProbs: [0.050,0.080,0.180,0.350,0.240,0.100],
+    cProbs: [0.080,0.050,0.200,0.040,0.040,0.590],
+    ldaLabels: ["T1·5G Rollout","T2·Spectrum","T3·Infrastructure","T4·Sanchar Saathi","T5·Digital India","T6·Consumer Protection"],
+    ldaColors: ["#FF6B1A","#FF6B1A","#8B5CF6","#FF6B1A","#FF6B1A","#00A86B"],
+    ldaWho:    ["Vaishnaw","Vaishnaw","Common","Vaishnaw","Vaishnaw","Chadha"],
+    ldaKws:[["5g","rollout","towers","coverage","spectrum"],["spectrum","auction","bandwidth","allocation"],["network","broadband","fibre","infrastructure","rural"],["sanchar","saathi","portal","sim","fraud"],["digital","india","connectivity","villages"],["billing","28day","consumer","recharge","data","expire"]],
+    vennNodes:{v:[{id:"tel1",lbl:"5G Rollout",sub:"largest 5G network",y:120},{id:"tel2",lbl:"Sanchar Saathi Portal",sub:"SIM fraud prevention",y:185},{id:"tel3",lbl:"Rural Broadband",sub:"BharatNet expansion",y:250},{id:"tel4",lbl:"Spectrum Auctions",sub:"revenue milestone",y:315}],m:[{id:"tel5",lbl:"Consumer Rights",sub:"both discuss",y:150},{id:"tel6",lbl:"Digital Connectivity",sub:"shared goal",y:220}],c:[{id:"tel7",lbl:"28-Day Billing Cycle",sub:"'mathematical trick'",y:120},{id:"tel8",lbl:"Free AI Tools Access",sub:"citizen demand",y:185},{id:"tel9",lbl:"Data Expiry at Midnight",sub:"unfair to consumers",y:250}]},
+    sentiment:{v:[{lbl:"Delivery",val:.76},{lbl:"Optimism",val:.70},{lbl:"Urgency",val:.38},{lbl:"Critique",val:.09}],c:[{lbl:"Critique",val:.82},{lbl:"Urgency",val:.72},{lbl:"Delivery",val:.12},{lbl:"Optimism",val:.45}]},
+    dimensions:[{lbl:"Consumer Focus",v:.42,c:.90},{lbl:"Infrastructure",v:.85,c:.40},{lbl:"Policy Delivery",v:.78,c:.22},{lbl:"Int'l Comparison",v:.35,c:.75},{lbl:"Regulatory Push",v:.55,c:.68},{lbl:"Tech Adoption",v:.80,c:.50}],
+    stance:"<strong>Chadha's</strong> telecom critique is uniquely consumer-centric: the 28-day billing cycle speech directly triggered government action. His log-odds for <em>access, telecom, billing</em> are strongly negative (Chadha-leaning). <strong>Vaishnaw</strong> counters with infrastructure achievements: India's 5G rollout speed and BharatNet rural coverage.",
+    kg:{cooccur:[{id:"Telecom",type:"concept",who:"shared",cx:410,cy:220,r:20},{id:"5G",type:"tech",who:"vaishnaw",cx:260,cy:165,r:16},{id:"Sanchar",type:"policy",who:"vaishnaw",cx:210,cy:260,r:14},{id:"BharatNet",type:"infra",who:"vaishnaw",cx:240,cy:320,r:13},{id:"Billing28",type:"concept",who:"chadha",cx:590,cy:170,r:15},{id:"DataExpiry",type:"concept",who:"chadha",cx:615,cy:265,r:13},{id:"TRAI",type:"org",who:"shared",cx:380,cy:300,r:14},{id:"Jio",type:"org",who:"chadha",cx:580,cy:320,r:11},{id:"Airtel",type:"org",who:"chadha",cx:640,cy:200,r:11}],edges:[["Telecom","5G","includes"],["Telecom","Billing28","suffers from"],["Telecom","TRAI","regulated by"],["Telecom","DataExpiry","problem"],["5G","Sanchar","secured by"],["Billing28","Jio","practiced by"],["Billing28","Airtel","practiced by"],["TRAI","BharatNet","governs"],["DataExpiry","TRAI","should fix"]]},
+  },
+
+  semiconductor: {
+    label: "Semiconductors",
+    newsKeywords: ["India semiconductor mission 2025", "Vaishnaw chip manufacturing", "Made in India chip"],
+    jaccard: 0.400, cosine: 0.510, perplexity: 788.0,
+    vProbs: [0.020,0.050,0.150,0.200,0.430,0.150],
+    cProbs: [0.180,0.380,0.180,0.020,0.020,0.220],
+    ldaLabels: ["T1·Supply Chain Risk","T2·Indigenous Design","T3·Investment","T4·Talent Training","T5·Mission 2.0","T6·Export Controls"],
+    ldaColors: ["#00A86B","#00A86B","#8B5CF6","#FF6B1A","#FF6B1A","#8B5CF6"],
+    ldaWho:    ["Chadha","Chadha","Common","Vaishnaw","Vaishnaw","Common"],
+    ldaKws:[["taiwan","tsmc","supply","chain","risk","dependency"],["design","indigenous","chip","fabrication","wafer"],["investment","plant","unit","funding","crore"],["engineers","trained","university","talent","67000"],["mission","semicon2","manufacturing","equipment","materials"],["export","controls","us","restrictions","gpus"]],
+    vennNodes:{v:[{id:"sc1",lbl:"Semicon Mission 2.0",sub:"p=0.430 dominant",y:120},{id:"sc2",lbl:"67,000 Engineers Trained",sub:"in 4 years",y:190},{id:"sc3",lbl:"5 Fab Units Underway",sub:"commercial production",y:255},{id:"sc4",lbl:"30B Transistor Wafer",sub:"displayed at summit",y:320}],m:[{id:"sc5",lbl:"Indigenous Design",sub:"both support",y:140},{id:"sc6",lbl:"Investment Funding",sub:"shared goal",y:215},{id:"sc7",lbl:"Export Control Risk",sub:"both acknowledge",y:285}],c:[{id:"sc8",lbl:"Taiwan Dependency",sub:"TSMC risk",y:130},{id:"sc9",lbl:"US Export Restrictions",sub:"GPU controls",y:205},{id:"sc10",lbl:"Supply Chain Gap",sub:"critique",y:275}]},
+    sentiment:{v:[{lbl:"Delivery",val:.85},{lbl:"Optimism",val:.80},{lbl:"Urgency",val:.45},{lbl:"Critique",val:.08}],c:[{lbl:"Critique",val:.68},{lbl:"Urgency",val:.80},{lbl:"Delivery",val:.20},{lbl:"Optimism",val:.48}]},
+    dimensions:[{lbl:"Achievement Focus",v:.88,c:.30},{lbl:"Risk Awareness",v:.42,c:.86},{lbl:"Funding Adequacy",v:.70,c:.25},{lbl:"Int'l Comparison",v:.38,c:.88},{lbl:"Talent Pipeline",v:.85,c:.50},{lbl:"Policy Urgency",v:.45,c:.80}],
+    stance:"Semiconductor is the topic with <strong>highest Jaccard (0.40)</strong> — both agree indigenous chips are essential. Divergence is on timeline and risk: Vaishnaw cites 5 units under construction; Chadha warns about Taiwan/TSMC dependency and US export controls threatening India's AI ambitions.",
+    kg:{cooccur:[{id:"Chip",type:"concept",who:"shared",cx:410,cy:220,r:20},{id:"TSMC",type:"org",who:"chadha",cx:590,cy:175,r:15},{id:"Taiwan",type:"geo",who:"chadha",cx:620,cy:255,r:14},{id:"Mission2",type:"policy",who:"vaishnaw",cx:230,cy:175,r:16},{id:"Engineers",type:"concept",who:"vaishnaw",cx:210,cy:270,r:14},{id:"Wafer",type:"tech",who:"vaishnaw",cx:260,cy:335,r:12},{id:"Export",type:"concept",who:"shared",cx:480,cy:310,r:14},{id:"Design",type:"concept",who:"shared",cx:350,cy:310,r:13},{id:"US",type:"geo",who:"chadha",cx:600,cy:330,r:13}],edges:[["Chip","TSMC","manufactured by 90%"],["Chip","Mission2","targeted by"],["Chip","Engineers","needs"],["Chip","Design","requires indigenous"],["Chip","Export","restricted by"],["TSMC","Taiwan","based in"],["Export","US","controlled by"],["Mission2","Engineers","trains"],["Wafer","Mission2","demo of"]]},
+  },
+
+  digital: {
+    label: "Digital Policy",
+    newsKeywords: ["DPDP Act India 2025", "India digital policy Vaishnaw", "Chadha digital rights parliament"],
+    jaccard: 0.300, cosine: 0.420, perplexity: 805.0,
+    vProbs: [0.030,0.050,0.180,0.300,0.250,0.190],
+    cProbs: [0.120,0.150,0.220,0.020,0.020,0.470],
+    ldaLabels: ["T1·Data Sovereignty","T2·Privacy Rights","T3·E-Governance","T4·DPDP Act","T5·Digital India","T6·Consumer Digital"],
+    ldaColors: ["#00A86B","#00A86B","#8B5CF6","#FF6B1A","#FF6B1A","#00A86B"],
+    ldaWho:    ["Chadha","Chadha","Common","Vaishnaw","Vaishnaw","Chadha"],
+    ldaKws:[["data","sovereignty","foreign","platforms","control"],["privacy","rights","protection","citizens","personal"],["governance","digital","portals","services","interface"],["dpdp","act","rules","stakeholder","framework"],["digital","india","mission","bharat","scheme"],["consumer","digital","rights","access","platforms"]],
+    vennNodes:{v:[{id:"dp1",lbl:"DPDP Act Framework",sub:"35,000+ inputs",y:120},{id:"dp2",lbl:"Digital India Mission",sub:"service delivery",y:185},{id:"dp3",lbl:"Sanchar Saathi Portal",sub:"SIM/fraud registry",y:250},{id:"dp4",lbl:"IndiaStack Integration",sub:"Aadhaar+UPI+DigiLocker",y:315}],m:[{id:"dp5",lbl:"Data Sovereignty",sub:"both support",y:145},{id:"dp6",lbl:"E-Governance",sub:"shared goal",y:225}],c:[{id:"dp7",lbl:"Foreign Platform Control",sub:"Meta/Google data access",y:130},{id:"dp8",lbl:"Free AI Tool Access",sub:"citizen entitlement",y:205},{id:"dp9",lbl:"Consumer Digital Rights",sub:"critique",y:270}]},
+    sentiment:{v:[{lbl:"Delivery",val:.72},{lbl:"Optimism",val:.65},{lbl:"Urgency",val:.40},{lbl:"Critique",val:.14}],c:[{lbl:"Critique",val:.74},{lbl:"Urgency",val:.70},{lbl:"Delivery",val:.16},{lbl:"Optimism",val:.48}]},
+    dimensions:[{lbl:"Privacy Focus",v:.55,c:.80},{lbl:"Service Delivery",v:.85,c:.35},{lbl:"Foreign Platform Concern",v:.40,c:.82},{lbl:"Citizen Access",v:.45,c:.88},{lbl:"Regulatory Framework",v:.80,c:.50},{lbl:"Innovation Enablement",v:.78,c:.42}],
+    stance:"Digital policy shows Chadha's strongest consumer-rights framing. His demand that foreign platforms (Meta, Google) share data with Indian startups bridges AI and digital policy. Vaishnaw's DPDP Act framework is his primary counter — principles-based regulation enabling the ecosystem.",
+    kg:{cooccur:[{id:"Digital",type:"concept",who:"shared",cx:410,cy:220,r:20},{id:"DPDP",type:"policy",who:"vaishnaw",cx:250,cy:170,r:16},{id:"IndiaStack",type:"tech",who:"vaishnaw",cx:210,cy:265,r:14},{id:"DigiIndia",type:"policy",who:"vaishnaw",cx:260,cy:340,r:13},{id:"Meta",type:"org",who:"chadha",cx:600,cy:175,r:14},{id:"Google",type:"org",who:"chadha",cx:620,cy:270,r:14},{id:"Privacy",type:"concept",who:"shared",cx:380,cy:310,r:15},{id:"Citizens",type:"concept",who:"chadha",cx:580,cy:340,r:13},{id:"Data",type:"concept",who:"shared",cx:340,cy:165,r:15}],edges:[["Digital","DPDP","regulated by"],["Digital","Data","involves"],["Digital","Privacy","protects"],["DPDP","Citizens","protects"],["Meta","Data","controls"],["Google","Data","controls"],["Data","Privacy","requires"],["IndiaStack","DigiIndia","part of"],["Citizens","Meta","affected by"]]},
+  },
+
+  economy: {
+    label: "Economy & Startups",
+    newsKeywords: ["India startup ecosystem 2025", "PLI scheme India manufacturing", "India economy parliament"],
+    jaccard: 0.250, cosine: 0.360, perplexity: 818.0,
+    vProbs: [0.030,0.040,0.170,0.200,0.420,0.140],
+    cProbs: [0.180,0.200,0.190,0.030,0.020,0.380],
+    ldaLabels: ["T1·Investment Gap","T2·Patent Deficit","T3·Startup Ecosystem","T4·PLI Manufacturing","T5·Growth Metrics","T6·Employment"],
+    ldaColors: ["#00A86B","#00A86B","#8B5CF6","#FF6B1A","#FF6B1A","#8B5CF6"],
+    ldaWho:    ["Chadha","Chadha","Common","Vaishnaw","Vaishnaw","Common"],
+    ldaKws:[["billion","investment","gap","funding","underfunded"],["patent","research","output","publication","academia"],["startup","ecosystem","unicorn","venture","capital"],["pli","manufacturing","incentive","production","linked"],["gdp","growth","employment","economy","lakh"],["jobs","skilling","youth","employment","sector"]],
+    vennNodes:{v:[{id:"ec1",lbl:"PLI Scheme Success",sub:"25 lakh jobs",y:120},{id:"ec2",lbl:"1.5 Lakh Startups",sub:"top-3 ecosystem globally",y:185},{id:"ec3",lbl:"$17B VC Commitment",sub:"AI Impact Summit",y:250},{id:"ec4",lbl:"Electronics Manufacturing",sub:"export growth",y:315}],m:[{id:"ec5",lbl:"Startup Ecosystem",sub:"both acknowledge",y:148},{id:"ec6",lbl:"Employment Creation",sub:"shared goal",y:225}],c:[{id:"ec7",lbl:"$1B vs $500B AI Gap",sub:"funding critique",y:120},{id:"ec8",lbl:"0.5% Patent Share",sub:"research critique",y:195},{id:"ec9",lbl:"Brain Drain Risk",sub:"talent outflow",y:270}]},
+    sentiment:{v:[{lbl:"Delivery",val:.78},{lbl:"Optimism",val:.82},{lbl:"Urgency",val:.36},{lbl:"Critique",val:.10}],c:[{lbl:"Critique",val:.78},{lbl:"Urgency",val:.72},{lbl:"Delivery",val:.18},{lbl:"Optimism",val:.44}]},
+    dimensions:[{lbl:"Growth Narrative",v:.88,c:.30},{lbl:"Funding Adequacy",v:.65,c:.18},{lbl:"Research Output",v:.40,c:.86},{lbl:"Job Creation",v:.80,c:.55},{lbl:"Global Benchmarking",v:.35,c:.90},{lbl:"Startup Support",v:.75,c:.52}],
+    stance:"Economy debates reveal Vaishnaw's highest optimism score (0.82) — citing 1.5 lakh startups and top-3 global ranking. Chadha's strongest data-citation dimension (0.90) uses the $1B vs $500B comparison and the 0.5% patent share to challenge this optimism with hard numbers.",
+    kg:{cooccur:[{id:"Economy",type:"concept",who:"shared",cx:410,cy:220,r:20},{id:"PLI",type:"policy",who:"vaishnaw",cx:245,cy:175,r:15},{id:"Startup",type:"concept",who:"shared",cx:360,cy:310,r:15},{id:"VC",type:"concept",who:"vaishnaw",cx:210,cy:265,r:13},{id:"Patent",type:"concept",who:"chadha",cx:590,cy:180,r:14},{id:"BrainDrain",type:"concept",who:"chadha",cx:615,cy:270,r:13},{id:"Funding",type:"concept",who:"chadha",cx:580,cy:340,r:13},{id:"Manufacturing",type:"concept",who:"vaishnaw",cx:250,cy:340,r:13},{id:"Employment",type:"concept",who:"shared",cx:460,cy:305,r:13}],edges:[["Economy","PLI","boosted by"],["Economy","Startup","includes"],["Economy","Patent","deficit in"],["Economy","BrainDrain","risks"],["Economy","Employment","creates"],["PLI","Manufacturing","incentivises"],["Startup","VC","funded by"],["Patent","Funding","needs more"],["BrainDrain","Funding","caused by lack of"]]},
+  },
+};
+
+// ─── NEWS SOURCES ────────────────────────────────────────────────────────────
+const NEWS_SOURCES = [
+  {id:"ndtv",name:"NDTV",abbr:"NDTV",color:"#E63946",category:"tv",rss:"https://feeds.feedburner.com/ndtvnews-top-stories",site:"https://www.ndtv.com"},
+  {id:"ie",name:"Indian Express",abbr:"IE",color:"#E07B00",category:"national",rss:"https://indianexpress.com/feed/",site:"https://indianexpress.com"},
+  {id:"hindu",name:"The Hindu",abbr:"TH",color:"#006B3C",category:"national",rss:"https://www.thehindu.com/feeder/default.rss",site:"https://www.thehindu.com"},
+  {id:"ht",name:"Hindustan Times",abbr:"HT",color:"#C0392B",category:"national",rss:"https://www.hindustantimes.com/feeds/rss/india/rssfeed.xml",site:"https://www.hindustantimes.com"},
+  {id:"bs",name:"Business Standard",abbr:"BS",color:"#1A3A5C",category:"business",rss:"https://www.business-standard.com/rss/latest.rss",site:"https://www.business-standard.com"},
+  {id:"mint",name:"Mint",abbr:"MI",color:"#00704A",category:"business",rss:"https://www.livemint.com/rss/politics",site:"https://www.livemint.com"},
+  {id:"fe",name:"Financial Express",abbr:"FE",color:"#1565C0",category:"business",rss:"https://www.financialexpress.com/feed/",site:"https://www.financialexpress.com"},
+  {id:"news18",name:"News18",abbr:"N18",color:"#B71C1C",category:"tv",rss:"https://www.news18.com/rss/politics.xml",site:"https://www.news18.com"},
+  {id:"it",name:"India Today",abbr:"IT",color:"#E53935",category:"tv",rss:"https://www.indiatoday.in/rss/1206584",site:"https://www.indiatoday.in"},
+  {id:"wion",name:"WION",abbr:"WN",color:"#8E24AA",category:"tv",rss:"https://www.wionews.com/feeds/india.xml",site:"https://www.wionews.com"},
+];
+
+// ─── GLOBAL STATE ─────────────────────────────────────────────────────────────
+let activeTopic = 'ai';
+let newsFilter  = 'all';
+let kgMode      = 'cooccur';
+let kgAnim      = null;
+let kgNodes     = [];
+let kgEdges     = [];
+let dragging    = null;
+let dragOffset  = {x:0,y:0};
+let newsCache   = {};
+
+// ─── TOPIC SWITCH ─────────────────────────────────────────────────────────────
+function setTopic(t, btn) {
+  activeTopic = t;
+  document.querySelectorAll('.tbtn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  const TD = TOPICS[t];
+  // Update all section labels
+  ['venn','kg','lda','interp','cmp'].forEach(id => {
+    const el = document.getElementById(id+'-topic-label');
+    if(el) el.textContent = el.textContent.replace(/topic: .+?·/, `topic: ${TD.label} ·`).replace(/topic: .+$/, `topic: ${TD.label}`);
+  });
+  document.getElementById('venn-topic-label').innerHTML = `// Topic: <span style="color:var(--cy)">${TD.label}</span> · LDA Venn · threshold p ≥ 0.12 · click nodes for speech quotes`;
+  document.getElementById('kg-topic-label').innerHTML   = `// Dynamic Knowledge Graph · topic: <span style="color:var(--cy)">${TD.label}</span> · nodes = entities · edges = co-occurrence & semantic relation`;
+  document.getElementById('cmp-topic-label').innerHTML  = `// Speaker Comparison · topic: <span style="color:var(--cy)">${TD.label}</span> · sentiment · stance · lexical divergence`;
+  document.getElementById('lda-topic-label').innerHTML  = `// LDA topics · α=0.1 · β=0.01 · K=6 · topic: <span style="color:var(--cy)">${TD.label}</span>`;
+  document.getElementById('interp-topic-label').innerHTML = `// Interpretation · topic: <span style="color:var(--cy)">${TD.label}</span>`;
+  // Update stat boxes
+  document.getElementById('sv-jaccard').textContent = TD.jaccard.toFixed(3);
+  document.getElementById('sv-cosine').textContent  = TD.cosine.toFixed(3);
+  // Re-render all panels
+  renderVenn();
+  renderLDAGrid();
+  renderComparison();
+  renderInterpretation();
+  if(document.getElementById('sec-kg').classList.contains('active')) buildKG();
+  // News re-filter
+  filterNewsCards();
+}
+
+// ─── TAB SWITCH ───────────────────────────────────────────────────────────────
+function showTab(name, btn) {
+  document.querySelectorAll('.sec').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById('sec-'+name).classList.add('active');
+  if(btn) btn.classList.add('active');
+  if(name==='kg') { setTimeout(buildKG, 50); }
+  if(name==='news' && Object.keys(newsCache).length===0) refreshAllNews();
+}
+
+// ─── VENN RENDER ──────────────────────────────────────────────────────────────
+function renderVenn() {
+  const TD = TOPICS[activeTopic];
+  const g  = document.getElementById('vennNodes');
+  const xV=163, xM=410, xC=657;
+
+  let html = '';
+  TD.vennNodes.v.forEach(n => {
+    html += `<g onclick="showDetail('${n.id}')" style="cursor:pointer" transform="translate(${xV},${n.y})">
+      <rect x="-72" y="-15" width="144" height="30" rx="3" fill="#100800" stroke="#FF6B1A" stroke-width=".7"/>
+      <text font-family="'IBM Plex Sans',sans-serif" font-size="10" fill="#FF9944" text-anchor="middle" y="-2">${n.lbl}</text>
+      <text font-family="monospace" font-size="8" fill="#FF6B1A" opacity=".5" text-anchor="middle" y="10">${n.sub}</text></g>`;
+  });
+  TD.vennNodes.m.forEach(n => {
+    html += `<g onclick="showDetail('${n.id}')" style="cursor:pointer" transform="translate(${xM},${n.y})">
+      <rect x="-76" y="-15" width="152" height="30" rx="3" fill="#080520" stroke="#8B5CF6" stroke-width="1"/>
+      <text font-family="'IBM Plex Sans',sans-serif" font-size="10" fill="#C4B5FD" text-anchor="middle" y="-2">${n.lbl}</text>
+      <text font-family="monospace" font-size="8" fill="#8B5CF6" opacity=".5" text-anchor="middle" y="10">${n.sub}</text></g>`;
+  });
+  TD.vennNodes.c.forEach(n => {
+    html += `<g onclick="showDetail('${n.id}')" style="cursor:pointer" transform="translate(${xC},${n.y})">
+      <rect x="-72" y="-15" width="144" height="30" rx="3" fill="#000D07" stroke="#00A86B" stroke-width=".7"/>
+      <text font-family="'IBM Plex Sans',sans-serif" font-size="10" fill="#4ADE9A" text-anchor="middle" y="-2">${n.lbl}</text>
+      <text font-family="monospace" font-size="8" fill="#00A86B" opacity=".5" text-anchor="middle" y="10">${n.sub}</text></g>`;
+  });
+  g.innerHTML = html;
+  document.getElementById('vennFooter').textContent =
+    `${TD.vennNodes.v.length} V-excl · ${TD.vennNodes.m.length} Common · ${TD.vennNodes.c.length} C-excl · Jaccard=${TD.jaccard} · Cosine=${TD.cosine} · Perplexity=${TD.perplexity}`;
+
+  // LDA bars
+  ['v','c'].forEach(s=>{
+    const el = document.getElementById('venn-'+s+'-bars'); if(!el)return;
+    const probs = s==='v' ? TD.vProbs : TD.cProbs;
+    el.innerHTML = TD.ldaLabels.map((lb,i)=>{
+      const p=probs[i], a=p>=.12, c=TD.ldaColors[i];
+      return `<div class="pb-row" style="opacity:${a?1:.3}">
+        <div class="pb-lbl" style="color:${c};font-size:9px">${TD.ldaLabels[i].split('·')[0]}</div>
+        <div class="pb-wrap"><div class="pb-fill" style="width:${Math.min(p*250,100)}%;background:${c}"></div></div>
+        <div class="pb-val" style="color:${a?c:'var(--mu)'}">${p.toFixed(3)}</div>
+      </div>`;
+    }).join('');
+  });
+}
+
+// ─── LDA GRID ─────────────────────────────────────────────────────────────────
+function renderLDAGrid() {
+  const TD = TOPICS[activeTopic];
+  const el = document.getElementById('lda-grid'); if(!el)return;
+  const sl = {Vaishnaw:'▲ RULING EXCLUSIVE',Chadha:'▼ OPPOSITION EXCLUSIVE',Common:'◈ COMMON'};
+  el.innerHTML = TD.ldaLabels.map((lb,i)=>{
+    const c=TD.ldaColors[i], w=TD.ldaWho[i];
+    return `<div class="lda-c" style="border-top:3px solid ${c}">
+      <div class="lda-id" style="color:${c}">T${i+1}</div>
+      <div class="lda-lb">${lb.replace('·',' — ')}</div>
+      <div class="kws">${TD.ldaKws[i].map(k=>`<span class="kw-t" style="color:${c};border-color:${c}30;background:${c}12">${k}</span>`).join('')}</div>
+      <div class="pb-row"><div class="pb-lbl" style="color:var(--s)">Vaishnaw</div><div class="pb-wrap"><div class="pb-fill" style="width:${Math.min(TD.vProbs[i]*250,100)}%;background:var(--s)"></div></div><div class="pb-val">${TD.vProbs[i].toFixed(3)}</div></div>
+      <div class="pb-row"><div class="pb-lbl" style="color:var(--g)">Chadha</div><div class="pb-wrap"><div class="pb-fill" style="width:${Math.min(TD.cProbs[i]*250,100)}%;background:var(--g)"></div></div><div class="pb-val">${TD.cProbs[i].toFixed(3)}</div></div>
+      <div style="margin-top:6px;font-family:'IBM Plex Mono',monospace;font-size:9px;color:${c};letter-spacing:1px">${sl[w]}</div>
+    </div>`;
+  }).join('');
+}
+
+// ─── COMPARISON ───────────────────────────────────────────────────────────────
+function renderComparison() {
+  const TD = TOPICS[activeTopic];
+
+  // Sentiment bars
+  ['v','c'].forEach(s=>{
+    const el=document.getElementById(s+'-sentiment-bars'); if(!el)return;
+    const sentArr=TD.sentiment[s];
+    const col=s==='v'?'var(--s)':'var(--g)';
+    el.innerHTML=sentArr.map(({lbl,val})=>`
+      <div style="margin-bottom:12px">
+        <div style="display:flex;justify-content:space-between;font-size:11px;margin-bottom:4px">
+          <span>${lbl}</span><span style="font-family:'IBM Plex Mono',monospace;color:${col}">${val.toFixed(2)}</span>
+        </div>
+        <div class="pb-wrap" style="height:10px">
+          <div class="pb-fill" style="width:${val*100}%;background:${col};height:100%"></div>
+        </div>
+      </div>`).join('');
+  });
+
+  // Dimension comparison bars
+  const dcEl = document.getElementById('cmp-dimensions'); if(!dcEl)return;
+  dcEl.innerHTML = TD.dimensions.map(({lbl,v,c})=>`
+    <div class="cmp-bar-wrap">
+      <div class="cmp-label">
+        <span style="color:var(--s);font-family:'IBM Plex Mono',monospace;font-size:10px">${(v*100).toFixed(0)}%</span>
+        <span style="font-size:12px">${lbl}</span>
+        <span style="color:var(--g);font-family:'IBM Plex Mono',monospace;font-size:10px">${(c*100).toFixed(0)}%</span>
+      </div>
+      <div class="cmp-track">
+        <div class="cmp-mid"></div>
+        <div class="cmp-fill-v" style="width:${v*50}%;background:var(--s);opacity:.8"></div>
+        <div class="cmp-fill-c" style="width:${c*50}%;background:var(--g);opacity:.8"></div>
+      </div>
+    </div>`).join('');
+
+  // Radar chart
+  drawRadar(TD.dimensions);
+
+  // Stance
+  const stEl = document.getElementById('stance-analysis');
+  if(stEl) stEl.innerHTML = TD.stance;
+}
+
+function drawRadar(dims) {
+  const canvas = document.getElementById('radar-canvas');
+  if(!canvas) return;
+  const ctx = canvas.getContext('2d');
+  const W=canvas.width, H=canvas.height, cx=W/2, cy=H/2, R=min(W,H)*0.38;
+  const N=dims.length;
+  ctx.clearRect(0,0,W,H);
+  ctx.fillStyle='#0F0F1A'; ctx.fillRect(0,0,W,H);
+
+  // Grid rings
+  for(let r=1;r<=5;r++){
+    ctx.beginPath();
+    for(let i=0;i<N;i++){
+      const a=Math.PI*2*i/N - Math.PI/2;
+      const x=cx+Math.cos(a)*(R*r/5), y=cy+Math.sin(a)*(R*r/5);
+      i===0?ctx.moveTo(x,y):ctx.lineTo(x,y);
+    }
+    ctx.closePath();
+    ctx.strokeStyle='rgba(255,255,255,.08)'; ctx.lineWidth=.5; ctx.stroke();
+  }
+  // Axes
+  for(let i=0;i<N;i++){
+    const a=Math.PI*2*i/N - Math.PI/2;
+    ctx.beginPath(); ctx.moveTo(cx,cy); ctx.lineTo(cx+Math.cos(a)*R,cy+Math.sin(a)*R);
+    ctx.strokeStyle='rgba(255,255,255,.12)'; ctx.lineWidth=.5; ctx.stroke();
+    // Labels
+    const lx=cx+Math.cos(a)*(R+24), ly=cy+Math.sin(a)*(R+24);
+    ctx.fillStyle='#6A6A9A'; ctx.font='9px IBM Plex Mono,monospace';
+    ctx.textAlign='center'; ctx.textBaseline='middle';
+    ctx.fillText(dims[i].lbl.slice(0,12), lx, ly);
+  }
+  // Vaishnaw polygon
+  ctx.beginPath();
+  dims.forEach(({v},i)=>{
+    const a=Math.PI*2*i/N - Math.PI/2;
+    const x=cx+Math.cos(a)*R*v, y=cy+Math.sin(a)*R*v;
+    i===0?ctx.moveTo(x,y):ctx.lineTo(x,y);
+  });
+  ctx.closePath(); ctx.fillStyle='rgba(255,107,26,.15)'; ctx.fill();
+  ctx.strokeStyle='rgba(255,107,26,.8)'; ctx.lineWidth=1.5; ctx.stroke();
+  // Chadha polygon
+  ctx.beginPath();
+  dims.forEach(({c},i)=>{
+    const a=Math.PI*2*i/N - Math.PI/2;
+    const x=cx+Math.cos(a)*R*c, y=cy+Math.sin(a)*R*c;
+    i===0?ctx.moveTo(x,y):ctx.lineTo(x,y);
+  });
+  ctx.closePath(); ctx.fillStyle='rgba(0,168,107,.15)'; ctx.fill();
+  ctx.strokeStyle='rgba(0,168,107,.8)'; ctx.lineWidth=1.5; ctx.stroke();
+  // Legend
+  ctx.fillStyle='rgba(255,107,26,.8)'; ctx.fillRect(cx-60,H-22,12,12);
+  ctx.fillStyle='#E2E2F0'; ctx.font='10px IBM Plex Mono,monospace'; ctx.textAlign='left';
+  ctx.fillText('Vaishnaw', cx-44, H-16);
+  ctx.fillStyle='rgba(0,168,107,.8)'; ctx.fillRect(cx+30,H-22,12,12);
+  ctx.fillStyle='#E2E2F0'; ctx.fillText('Chadha', cx+46, H-16);
+}
+function min(a,b){return a<b?a:b;}
+
+// ─── KNOWLEDGE GRAPH ──────────────────────────────────────────────────────────
+function setKGMode(mode, btn) {
+  kgMode = mode;
+  document.querySelectorAll('.kg-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  buildKG();
+}
+
+function buildKG() {
+  const canvas = document.getElementById('kg-canvas');
+  if(!canvas) return;
+  const TD = TOPICS[activeTopic];
+  const W = canvas.parentElement.clientWidth - 40;
+  canvas.width = W; canvas.height = 500;
+
+  // Clone nodes with physics state
+  kgNodes = TD.kg.cooccur.map(n=>({
+    ...n,
+    x: n.cx + (Math.random()-.5)*80,
+    y: n.cy + (Math.random()-.5)*80,
+    vx:0, vy:0
+  }));
+  kgEdges = TD.kg.edges.map(([s,t,lbl])=>({s,t,lbl}));
+
+  // Stats
+  const degrees = {};
+  kgNodes.forEach(n=>degrees[n.id]=0);
+  kgEdges.forEach(e=>{degrees[e.s]=(degrees[e.s]||0)+1;degrees[e.t]=(degrees[e.t]||0)+1;});
+  const maxDeg = Math.max(...Object.values(degrees));
+  const centralNode = kgNodes.find(n=>degrees[n.id]===maxDeg);
+  const vExcl = kgNodes.filter(n=>n.who==='vaishnaw').length;
+  const cExcl = kgNodes.filter(n=>n.who==='chadha').length;
+  const shared = kgNodes.filter(n=>n.who==='shared').length;
+
+  document.getElementById('kg-nodes-count').textContent = kgNodes.length;
+  document.getElementById('kg-edges-count').textContent = kgEdges.length;
+  document.getElementById('kg-avg-deg').textContent = (Object.values(degrees).reduce((a,b)=>a+b,0)/kgNodes.length).toFixed(1);
+  document.getElementById('kg-central').textContent = centralNode ? centralNode.id : '—';
+  document.getElementById('kg-v-excl').textContent = vExcl;
+  document.getElementById('kg-c-excl').textContent = cExcl;
+  document.getElementById('kg-shared').textContent = shared;
+
+  // Relations list
+  const rl = document.getElementById('kg-relations-list');
+  rl.innerHTML = kgEdges.slice(0,8).map(e=>
+    `<div style="padding:4px 0;border-bottom:1px solid rgba(255,255,255,.04);font-family:'IBM Plex Mono',monospace;font-size:10px">
+      <span style="color:var(--cy)">${e.s}</span>
+      <span style="color:var(--mu)"> — ${e.lbl||'related to'} → </span>
+      <span style="color:var(--am)">${e.t}</span>
+    </div>`).join('');
+
+  // Legend
+  const typeColors = {concept:'#8B5CF6',geo:'#06B6D4',tech:'#F59E0B',org:'#EC4899',policy:'#FF6B1A',infra:'#22C55E'};
+  document.getElementById('kg-legend').innerHTML =
+    Object.entries(typeColors).map(([t,c])=>
+      `<div class="kg-leg-item"><div class="kg-leg-dot" style="background:${c}"></div>${t}</div>`).join('') +
+    `<div class="kg-leg-item" style="margin-left:12px"><div class="kg-leg-dot" style="background:var(--s);opacity:.6;border:1px dashed var(--s)"></div>Vaishnaw</div>
+     <div class="kg-leg-item"><div class="kg-leg-dot" style="background:var(--g);opacity:.6;border:1px dashed var(--g)"></div>Chadha</div>
+     <div class="kg-leg-item"><div class="kg-leg-dot" style="background:var(--p);opacity:.6"></div>Shared</div>`;
+
+  if(kgAnim) cancelAnimationFrame(kgAnim);
+
+  // Mouse interactions
+  canvas.onmousedown = e => {
+    const rect = canvas.getBoundingClientRect();
+    const mx = e.clientX-rect.left, my = e.clientY-rect.top;
+    dragging = kgNodes.find(n=>Math.hypot(n.x-mx,n.y-my)<(n.r+4));
+    if(dragging){dragOffset={x:mx-dragging.x,y:my-dragging.y};}
+  };
+  canvas.onmousemove = e => {
+    const rect = canvas.getBoundingClientRect();
+    const mx = e.clientX-rect.left, my = e.clientY-rect.top;
+    if(dragging){dragging.x=mx-dragOffset.x;dragging.y=my-dragOffset.y;dragging.vx=0;dragging.vy=0;}
+    // Tooltip
+    const hover = kgNodes.find(n=>Math.hypot(n.x-mx,n.y-my)<(n.r+4));
+    const tt = document.getElementById('kg-tooltip');
+    if(hover){
+      tt.style.display='block';
+      tt.style.left=(e.clientX+14)+'px';
+      tt.style.top=(e.clientY-10)+'px';
+      const deg = degrees[hover.id]||0;
+      const edges = kgEdges.filter(ed=>ed.s===hover.id||ed.t===hover.id).map(ed=>ed.lbl||'related').slice(0,4);
+      tt.innerHTML=`<strong>${hover.label||hover.id}</strong><br>Type: ${hover.type} · Speaker: ${hover.who}<br>Degree: ${deg} connections<br><span style="color:var(--mu);font-size:10px">${edges.join(' · ')}</span>`;
+    } else {
+      tt.style.display='none';
+    }
+  };
+  canvas.onmouseup = ()=>{ dragging=null; };
+  canvas.onmouseleave = ()=>{ dragging=null; document.getElementById('kg-tooltip').style.display='none'; };
+
+  drawKGLoop(canvas, typeColors, degrees);
+}
+
+function drawKGLoop(canvas, typeColors, degrees) {
+  const ctx = canvas.getContext('2d');
+  const W=canvas.width, H=canvas.height;
+
+  function step() {
+    // Force-directed physics
+    kgNodes.forEach(a=>{
+      if(a===dragging)return;
+      kgNodes.forEach(b=>{
+        if(a===b)return;
+        const dx=a.x-b.x, dy=a.y-b.y;
+        const dist=Math.max(Math.hypot(dx,dy),1);
+        const rep=5000/(dist*dist);
+        a.vx+=dx/dist*rep; a.vy+=dy/dist*rep;
+      });
+      // Attract to centre
+      a.vx+=(W/2-a.x)*0.003; a.vy+=(H/2-a.y)*0.003;
+      // Edge springs
+      kgEdges.forEach(e=>{
+        const other = e.s===a.id ? kgNodes.find(n=>n.id===e.t) : e.t===a.id ? kgNodes.find(n=>n.id===e.s) : null;
+        if(!other)return;
+        const dx=other.x-a.x, dy=other.y-a.y;
+        const dist=Math.max(Math.hypot(dx,dy),1);
+        const attr=(dist-100)*0.04;
+        a.vx+=dx/dist*attr; a.vy+=dy/dist*attr;
+      });
+      a.vx*=0.85; a.vy*=0.85;
+      a.x=Math.max(a.r+4,Math.min(W-a.r-4,a.x+a.vx));
+      a.y=Math.max(a.r+4,Math.min(H-a.r-4,a.y+a.vy));
+    });
+
+    // Draw
+    ctx.fillStyle='#0F0F1A'; ctx.fillRect(0,0,W,H);
+    // Grid
+    ctx.strokeStyle='rgba(139,92,246,.04)'; ctx.lineWidth=.5;
+    for(let x=0;x<W;x+=40){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke();}
+    for(let y=0;y<H;y+=40){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke();}
+
+    // Edges
+    kgEdges.forEach(e=>{
+      const a=kgNodes.find(n=>n.id===e.s), b=kgNodes.find(n=>n.id===e.t);
+      if(!a||!b)return;
+      ctx.beginPath(); ctx.moveTo(a.x,a.y); ctx.lineTo(b.x,b.y);
+      ctx.strokeStyle='rgba(255,255,255,.12)'; ctx.lineWidth=1; ctx.stroke();
+      // Edge label
+      if(e.lbl){
+        const mx=(a.x+b.x)/2, my=(a.y+b.y)/2;
+        ctx.fillStyle='rgba(100,100,160,.7)'; ctx.font='8px IBM Plex Mono,monospace';
+        ctx.textAlign='center'; ctx.fillText(e.lbl.slice(0,18), mx, my);
+      }
+    });
+
+    // Nodes
+    kgNodes.forEach(n=>{
+      const tc=typeColors[n.type]||'#888';
+      const whoRing=n.who==='vaishnaw'?'rgba(255,107,26,.8)':n.who==='chadha'?'rgba(0,168,107,.8)':'rgba(139,92,246,.8)';
+      // Outer ring (speaker indicator)
+      ctx.beginPath(); ctx.arc(n.x,n.y,n.r+4,0,Math.PI*2);
+      ctx.strokeStyle=whoRing; ctx.lineWidth=1.5; ctx.stroke();
+      // Node fill
+      ctx.beginPath(); ctx.arc(n.x,n.y,n.r,0,Math.PI*2);
+      ctx.fillStyle=tc+'33'; ctx.fill();
+      ctx.strokeStyle=tc; ctx.lineWidth=1.5; ctx.stroke();
+      // Label
+      ctx.fillStyle='#E2E2F0'; ctx.font=`${Math.min(10,n.r)}px IBM Plex Mono,monospace`;
+      ctx.textAlign='center'; ctx.textBaseline='middle';
+      ctx.fillText(n.id, n.x, n.y);
+    });
+
+    kgAnim = requestAnimationFrame(step);
+  }
+  step();
+}
+
+function resetKG() { buildKG(); }
+
+// ─── INTERPRETATION ───────────────────────────────────────────────────────────
+const INTERP = {
+  ai:`<div class="ib" style="border-color:var(--p)"><div class="it"><span style="width:8px;height:8px;border-radius:50%;background:var(--p);display:inline-block"></span>CONSENSUS — Jaccard=0.333 · Cosine=0.437</div><div class="ip">LDA identifies <strong>2 shared active topics</strong> (T3 + T6). Jaccard 0.333 = 33% overlap — unusually high for ruling vs. opposition. Both use vocabulary around <em>infrastructure, data, models, technology, security</em>.</div></div>
+<div class="ib" style="border-color:var(--s)"><div class="it"><span style="width:8px;height:8px;border-radius:50%;background:var(--s);display:inline-block"></span>VAISHNAW — T5 dominant (p=0.396) · delivery framing</div><div class="ip">Keywords: <em>technology, solutions, models, create, future, devices</em>. Log-odds: <em>solutions +2.43, digital +1.97, innovation +1.97</em>. TF-IDF top: <em>technology 0.114, semiconductor 0.094</em>. <strong>Achievement and delivery framing</strong>.</div></div>
+<div class="ib" style="border-color:var(--g)"><div class="it"><span style="width:8px;height:8px;border-radius:50%;background:var(--g);display:inline-block"></span>CHADHA — T1+T2 exclusive · critique framing</div><div class="ip">Keywords: <em>china, patents, filed, dollars, export, controlled, gpus</em>. Log-odds: <em>access −2.37, states −2.17, patents −1.92</em>. TF-IDF top: <em>access 0.106, companies 0.089</em>. <strong>Comparative critique framing</strong>.</div></div>
+<div class="ib" style="border-color:var(--rd)"><div class="it"><span style="width:8px;height:8px;border-radius:50%;background:var(--rd);display:inline-block"></span>CORE DIVERGENCE</div><div class="ip">Same topic, opposite vocabulary. Vaishnaw: <em>solutions, innovation, devices, soon</em>. Chadha: <em>access, states, security, patents, controlled</em>. Cosine 0.437 captures this — moderate alignment, meaningful divergence.</div></div>`,
+
+  railway:`<div class="ib" style="border-color:var(--p)"><div class="it"><span style="width:8px;height:8px;border-radius:50%;background:var(--p);display:inline-block"></span>CONSENSUS — Jaccard=0.200 · Cosine=0.310</div><div class="ip">Lowest overlap across all topics. Only <strong>2 shared sub-themes</strong>: infrastructure investment and modernisation policy. Both support railway development but from completely different angles.</div></div>
+<div class="ib" style="border-color:var(--s)"><div class="it"><span style="width:8px;height:8px;border-radius:50%;background:var(--s);display:inline-block"></span>VAISHNAW — T4 dominant (p=0.420) · achievement focus</div><div class="ip">Kavach safety system, 7,000 AC loco cabs, Vande Bharat, 100% electrification target. <strong>Delivery-first</strong> — citing specific milestones. "We do not make reels, we do hard work."</div></div>
+<div class="ib" style="border-color:var(--g)"><div class="it"><span style="width:8px;height:8px;border-radius:50%;background:var(--g);display:inline-block"></span>CHADHA — T6 dominant (p=0.580) · welfare critique</div><div class="ip">Focuses on loco pilot conditions and passenger affordability — humanising the debate by criticising government "reels" over real worker welfare. <strong>Worker rights framing</strong> (dimension score 0.82).</div></div>`,
+
+  telecom:`<div class="ib" style="border-color:var(--p)"><div class="it"><span style="width:8px;height:8px;border-radius:50%;background:var(--p);display:inline-block"></span>CONSENSUS — Jaccard=0.250 · Cosine=0.380</div><div class="ip">Both agree on consumer protection as a goal but diverge entirely on what "protection" means — Vaishnaw means regulatory framework; Chadha means pricing reform and free access.</div></div>
+<div class="ib" style="border-color:var(--s)"><div class="it"><span style="width:8px;height:8px;border-radius:50%;background:var(--s);display:inline-block"></span>VAISHNAW — infrastructure &amp; security focus</div><div class="ip">5G rollout, Sanchar Saathi SIM fraud portal, rural broadband via BharatNet. Framing: India is building world-class telecom infrastructure.</div></div>
+<div class="ib" style="border-color:var(--g)"><div class="it"><span style="width:8px;height:8px;border-radius:50%;background:var(--g);display:inline-block"></span>CHADHA — consumer rights focus (T6 dominant p=0.590)</div><div class="ip">The 28-day billing cycle speech is his highest-impact telecom intervention — directly triggering government response. Consumer focus dimension: 0.90 vs Vaishnaw's 0.42.</div></div>`,
+
+  semiconductor:`<div class="ib" style="border-color:var(--p)"><div class="it"><span style="width:8px;height:8px;border-radius:50%;background:var(--p);display:inline-block"></span>CONSENSUS — Jaccard=0.400 · Cosine=0.510 · Highest overlap</div><div class="ip"><strong>Highest Jaccard (0.40)</strong> across all 6 topics — both recognise semiconductor indigenisation as existential. Three shared sub-themes: indigenous design, investment, export controls.</div></div>
+<div class="ib" style="border-color:var(--s)"><div class="it"><span style="width:8px;height:8px;border-radius:50%;background:var(--s);display:inline-block"></span>VAISHNAW — T5 dominant (p=0.430) · milestone focus</div><div class="ip">67,000 engineers, 5 fab units under construction, 30-billion-transistor wafer displayed. Achievement score 0.88 — highest across all topics for this speaker.</div></div>
+<div class="ib" style="border-color:var(--g)"><div class="it"><span style="width:8px;height:8px;border-radius:50%;background:var(--g);display:inline-block"></span>CHADHA — T2 dominant (p=0.380) · risk focus</div><div class="ip">TSMC dependency (90% concentration risk), US GPU export controls, supply chain vulnerability. Risk awareness score: 0.86. Argues India needs $50–100B more investment.</div></div>`,
+
+  digital:`<div class="ib" style="border-color:var(--p)"><div class="it"><span style="width:8px;height:8px;border-radius:50%;background:var(--p);display:inline-block"></span>CONSENSUS — Jaccard=0.300 · Cosine=0.420</div><div class="ip">Both support data sovereignty and e-governance. The DPDP Act is Vaishnaw's framework; Chadha's counter is that foreign platforms (Meta, Google) still hold the data advantage over Indian startups.</div></div>
+<div class="ib" style="border-color:var(--s)"><div class="it"><span style="width:8px;height:8px;border-radius:50%;background:var(--s);display:inline-block"></span>VAISHNAW — T4 dominant (p=0.300) · regulatory focus</div><div class="ip">DPDP Act with 35,000+ inputs, IndiaStack, Sanchar Saathi portal. Service delivery dimension: 0.85. Framing: "Government as digital enabler."</div></div>
+<div class="ib" style="border-color:var(--g)"><div class="it"><span style="width:8px;height:8px;border-radius:50%;background:var(--g);display:inline-block"></span>CHADHA — T6 dominant (p=0.470) · access focus</div><div class="ip">Free AI tool access (Claude, ChatGPT, Gemini) for every Indian. Citizen access dimension: 0.88. Foreign platform data control framing: 0.82.</div></div>`,
+
+  economy:`<div class="ib" style="border-color:var(--p)"><div class="it"><span style="width:8px;height:8px;border-radius:50%;background:var(--p);display:inline-block"></span>CONSENSUS — Jaccard=0.250 · Cosine=0.360</div><div class="ip">Both support the startup ecosystem and employment creation. Diverge sharply on whether current funding and research output is sufficient.</div></div>
+<div class="ib" style="border-color:var(--s)"><div class="it"><span style="width:8px;height:8px;border-radius:50%;background:var(--s);display:inline-block"></span>VAISHNAW — T5 dominant (p=0.420) · growth narrative</div><div class="ip">1.5 lakh startups, top-3 ecosystem globally, $17B VC at AI Summit. Growth narrative score: 0.88 — highest optimism (0.82) of any topic-speaker combination.</div></div>
+<div class="ib" style="border-color:var(--g)"><div class="it"><span style="width:8px;height:8px;border-radius:50%;background:var(--g);display:inline-block"></span>CHADHA — T1+T2 focus · data-driven critique</div><div class="ip">$1B vs $500B funding gap. 0.5% patent share. Global benchmarking score: 0.90 — the highest single dimension score across all topics and speakers. "Data as ammunition."</div></div>`,
+};
+
+function renderInterpretation() {
+  const el = document.getElementById('interp-content');
+  if(el) el.innerHTML = INTERP[activeTopic] || '<p style="color:var(--mu)">Select a topic to see interpretation.</p>';
+}
+
+// ─── TF-IDF & LOG-ODDS (static for AI topic) ──────────────────────────────────
+const TFIDF_V=[['technology',.1137],['semiconductor',.0944],['indias',.0888],['solutions',.0842],['digital',.0816],['soon',.0773],['manufacturing',.0764],['innovation',.0706],['startups',.0676],['devices',.0662],['first',.0649],['act',.0649],['five',.0634],['data',.0630],['gpu',.0615]];
+const TFIDF_C=[['access',.1059],['data',.0891],['companies',.0887],['intelligence',.0812],['artificial',.0812],['artificial intelligence',.0812],['economic',.0791],['united states',.0790],['united',.0790],['states',.0790],['telecom',.0754],['security',.0692],['countries',.0676],['talent',.0672],['patents',.0626]];
+const LO_V=[['solutions',2.425],['digital',1.973],['devices',1.973],['innovation',1.973],['soon',1.973],['end',1.973],['tech',1.637],['act',1.637],['capacity',1.637],['cloud',1.637]];
+const LO_C=[['access',-2.371],['states',-2.170],['united',-2.170],['security',-2.170],['economic',-2.170],['companies',-2.170],['patents',-1.919],['export',-1.919],['telecom',-1.919],['filed',-1.919]];
+
+function renderTFIDF() {
+  ['v','c'].forEach(s=>{
+    const el=document.getElementById(s+'-tf'); if(!el)return;
+    const d=s==='v'?TFIDF_V:TFIDF_C, mx=d[0][1], cl=s==='v'?'var(--s)':'var(--g)';
+    el.innerHTML=d.map(([t,sc])=>`<div class="tf-row"><div class="tf-term">${t}</div><div class="tf-bw"><div class="tf-bf" style="width:${(sc/mx*100).toFixed(1)}%;background:${cl}"></div></div><div class="tf-sc">${sc.toFixed(4)}</div></div>`).join('');
+  });
+  const mx2=2.5;
+  document.getElementById('v-lo').innerHTML=LO_V.map(([t,s])=>`<div class="lo-row"><div class="lo-term">${t}</div><div class="lo-bar" style="width:${(s/mx2*140).toFixed(0)}px;background:var(--s)"></div><div class="lo-val" style="color:var(--s)">+${s.toFixed(3)}</div></div>`).join('');
+  document.getElementById('c-lo').innerHTML=LO_C.map(([t,s])=>`<div class="lo-row"><div class="lo-term">${t}</div><div class="lo-bar" style="width:${(Math.abs(s)/mx2*140).toFixed(0)}px;background:var(--g)"></div><div class="lo-val" style="color:var(--g)">${s.toFixed(3)}</div></div>`).join('');
+}
+
+// ─── NEWS ─────────────────────────────────────────────────────────────────────
+function setNewsFilter(f, btn) {
+  newsFilter = f;
+  document.querySelectorAll('.nfbtn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  filterNewsCards();
+}
+
+function filterNewsCards() {
+  const TD = TOPICS[activeTopic];
+  const keywords = TD.newsKeywords.join('|').toLowerCase().split('|');
+  document.querySelectorAll('.news-source-card').forEach(card=>{
+    const cat = card.dataset.category;
+    const showCat = newsFilter==='all' || cat===newsFilter;
+    card.style.display = showCat ? '' : 'none';
+  });
+}
+
+function buildNewsGrid() {
+  const grid = document.getElementById('newsGrid');
+  grid.innerHTML = NEWS_SOURCES.map(src=>`
+    <div class="news-source-card" id="ns-${src.id}" data-category="${src.category}">
+      <div class="ns-header">
+        <div class="ns-logo" style="background:${src.color}20;border:1px solid ${src.color}40;color:${src.color}">${src.abbr}</div>
+        <a href="${src.site}" target="_blank" style="text-decoration:none"><div class="ns-name" style="color:${src.color}">${src.name}</div></a>
+        <div class="ns-status dead-dot" id="ns-dot-${src.id}" title="Not yet fetched"></div>
+      </div>
+      <div class="ns-items" id="ns-items-${src.id}">
+        <div class="ns-loading">Click refresh to load feed</div>
+      </div>
+    </div>`).join('');
+}
+
+async function fetchFeed(src) {
+  const dot = document.getElementById('ns-dot-'+src.id);
+  const container = document.getElementById('ns-items-'+src.id);
+  if(!container) return;
+  container.innerHTML = '<div class="ns-loading">Fetching...</div>';
+
+  if(newsCache[src.id]) {
+    renderFeedItems(src, newsCache[src.id]);
+    if(dot) { dot.className='ns-status live-dot'; }
+    return;
+  }
+
+  const TD = TOPICS[activeTopic];
+  // Use RSS2JSON free proxy (works from browser, no key needed for free tier)
+  const proxyUrl = `https://api.rss2json.com/v1/api.json?rss_url=${encodeURIComponent(src.rss)}&api_key=&count=10`;
+
+  try {
+    const r = await fetch(proxyUrl, {signal: AbortSignal.timeout(8000)});
+    const data = await r.json();
+    if(data.status!=='ok' || !data.items?.length) throw new Error('empty');
+    newsCache[src.id] = data.items;
+    renderFeedItems(src, data.items);
+    if(dot){ dot.className='ns-status live-dot'; }
+  } catch(e) {
+    container.innerHTML = `<div class="ns-err">Could not fetch feed<br><a href="${src.site}" target="_blank" style="color:var(--p)">→ Visit ${src.name}</a></div>`;
+    if(dot){ dot.className='ns-status dead-dot'; }
+  }
+}
+
+function renderFeedItems(src, items) {
+  const TD = TOPICS[activeTopic];
+  const kws = TD.newsKeywords.flatMap(q=>q.toLowerCase().split(' ')).filter(w=>w.length>3);
+  const scored = items.map(item=>{
+    const txt=(item.title+' '+(item.description||'')).toLowerCase();
+    const score = kws.reduce((n,k)=>n+(txt.includes(k)?1:0),0);
+    return {...item,score};
+  }).sort((a,b)=>b.score-a.score).slice(0,4);
+
+  const container = document.getElementById('ns-items-'+src.id); if(!container)return;
+  if(!scored.length){container.innerHTML='<div class="ns-err">No articles matched topic</div>';return;}
+  container.innerHTML = scored.map(item=>`
+    <div class="ns-item au">
+      <a href="${item.link||item.url||src.site}" target="_blank" rel="noopener">${(item.title||'').slice(0,80)}${item.title?.length>80?'…':''}</a>
+      <div class="ns-item-meta">
+        ${item.pubDate?new Date(item.pubDate).toLocaleDateString('en-IN',{day:'numeric',month:'short'}):''}
+        ${item.score>0?`<span style="color:var(--cy)">· topic match ×${item.score}</span>`:''}
+      </div>
+    </div>`).join('');
+}
+
+async function refreshAllNews() {
+  newsCache = {};
+  for(const src of NEWS_SOURCES) {
+    fetchFeed(src); // fire all concurrently
+  }
+}
+
+// ─── DETAIL MODAL ─────────────────────────────────────────────────────────────
+const DETAILS = {
+  t5:{title:'T5 · Global AI Race & Investment Gap',src:'VAISHNAW DOMINANT · p=0.396',col:'var(--s)',body:`<div class="sr"><span class="chip ru">Vaishnaw dominant</span></div><div class="qb r">"This is just the first chapter of the AI book. We are not late — we are just starting strong. 14,000 GPUs empanelled. India is very much in the race."<div class="qa">— Ashwini Vaishnaw · News18 Rising Bharat Summit · 2025</div></div>`},
+  t4:{title:'T4 · AI Talent, Education & Brain Drain',src:'VAISHNAW EXCLUSIVE · p=0.199',col:'var(--s)',body:`<div class="sr"><span class="chip ru">Vaishnaw · p=0.199</span></div><div class="qb r">"67,000 semiconductor engineers trained in four years. AI technology devices will be deployed to educational institutions. AI diffusion is going to be a big thing in our country."<div class="qa">— Ashwini Vaishnaw · AI Impact Summit 2026</div></div>`},
+  t3:{title:'T3 · Data Centre & Compute Infrastructure',src:'COMMON · V=0.199 / C=0.398',col:'var(--p)',body:`<div class="sr"><span class="chip ag">Common</span><span class="chip ru">V 0.199</span><span class="chip op">C 0.398</span><span class="chip di">Opposite framing</span></div><div class="qb r">"India attracted nearly $70B in data centre investments — potentially exceeding $200B."<div class="qa">— Vaishnaw · 2026</div></div><div class="qb c">"Design by one US company. Manufacturing by one Taiwanese company. India must build its own compute."<div class="qa">— Chadha · 2025</div></div>`},
+  t6:{title:'T6 · Digital Policy & Consumer Protection',src:'COMMON · V=0.201 / C=0.198',col:'var(--p)',body:`<div class="sr"><span class="chip ag">Common</span><span class="chip ru">V 0.201</span><span class="chip op">C 0.198</span></div><div class="qb r">"DPDP Act rule-making — 35,000+ inputs. Principles-based, consultative approach."<div class="qa">— Vaishnaw · 2025</div></div><div class="qb c">"Every Indian should get free AI tools — ChatGPT, Gemini, Claude. UAE already does this."<div class="qa">— Chadha · August 2025</div></div>`},
+  t1:{title:'T1 · AI Sovereignty & Indigenous Models',src:'CHADHA EXCLUSIVE · p=0.200',col:'var(--g)',body:`<div class="sr"><span class="chip op">Chadha · p=0.200</span></div><div class="qb c">"AI is not just technology — it is economic power, national security, sovereignty. We cannot depend on foreign AI models."<div class="qa">— Raghav Chadha · Rajya Sabha Zero Hour · March 25, 2025</div></div>`},
+  t2:{title:'T2 · Semiconductor & Chip Manufacturing',src:'CHADHA EXCLUSIVE · p=0.200',col:'var(--g)',body:`<div class="sr"><span class="chip op">Chadha · p=0.200</span></div><div class="qb c">"Nearly 90% of chip manufacturing controlled by one Taiwanese company. US has defined GPUs as strategic assets with export controls."<div class="qa">— Raghav Chadha · AI Summit · 2025</div></div>`},
+  sovereignty:{title:'AI Sovereignty & Indigenous LLMs',src:'SHARED SUB-THEME',col:'var(--p)',body:`<div class="sr"><span class="chip ag">Bipartisan consensus</span></div><div class="qb r">"We must have the LLM within our ecosystem. Open-source may not remain open forever."<div class="qa">— Vaishnaw · Raisina Dialogue · 2025</div></div><div class="qb c">"We cannot depend on foreign AI. It is about sovereignty. India must build its own."<div class="qa">— Chadha · 2025</div></div>`},
+  chip:{title:'Chip Manufacturing — Shared, Different Frame',src:'SHARED SUB-THEME',col:'var(--p)',body:`<div class="sr"><span class="chip ag">Shared</span><span class="chip di">Opposite framing</span></div><div class="qb r">"India's first Made-in-India chip on track. 5 units under construction."<div class="qa">— Vaishnaw · 2026</div></div><div class="qb c">"90% of manufacturing by one Taiwanese firm. India must handle export control challenges."<div class="qa">— Chadha · 2025</div></div>`},
+  global:{title:'Global AI Race — Shared, Opposite Sentiment',src:'SHARED SUB-THEME',col:'var(--p)',body:`<div class="sr"><span class="chip ag">Shared</span><span class="chip di">Opposite sentiment</span></div><div class="qb r">"We are not late — just starting strong. India is top-3 startup ecosystem globally."<div class="qa">— Vaishnaw · 2025</div></div><div class="qb c">"US 60%, China 20%, India 0.5% of AI patents — despite 15% of global AI workforce."<div class="qa">— Chadha · March 2025</div></div>`},
+  semicon:{title:'Semicon Mission 2.0',src:'VAISHNAW EXCLUSIVE',col:'var(--s)',body:`<div class="qb r">"67,000 semiconductor engineers in 4 years. 315 universities offer advanced chip design tools. India transitioning from back-office to end-to-end semiconductor hub."<div class="qa">— Vaishnaw · 2026</div></div>`},
+  datacenter:{title:'$200B Data Centre Push',src:'VAISHNAW EXCLUSIVE',col:'var(--s)',body:`<div class="qb r">"India attracted nearly $70B in data centre investments, commitments nearing $90B — potentially exceeding $200B."<div class="qa">— Vaishnaw · Qualcomm Event · 2026</div></div>`},
+  indiaai:{title:'IndiaAI MoU + DPDP Act',src:'VAISHNAW EXCLUSIVE',col:'var(--s)',body:`<div class="qb r">"IndiaAI Mission and Parliament signed an MoU. Parliament's multilingual datasets will train our indigenous LLM."<div class="qa">— Vaishnaw · Raisina Dialogue · 2025</div></div>`},
+  patents:{title:"India's 0.5% AI Patent Share",src:'CHADHA EXCLUSIVE · log-odds −1.919',col:'var(--g)',body:`<div class="qb c">"US filed 60% of global AI patents 2010–22, China 20%, India 0.5% — despite 15% of global AI workforce."<div class="qa">— Raghav Chadha · Rajya Sabha Zero Hour · March 25, 2025</div></div>`},
+  braindrain:{title:"Brain Drain & $1B Funding Gap",src:'CHADHA EXCLUSIVE',col:'var(--g)',body:`<div class="qb c">"US committed $500B to AI, China $137B, India just $1B. We need a $50–100B AI infrastructure fund."<div class="qa">— Chadha · 2025</div></div>`},
+  makeai:{title:"'Make AI in India' Campaign",src:'CHADHA EXCLUSIVE',col:'var(--g)',body:`<div class="qb c">"Make in India must expand — Make AI in India. The Vishwaguru of the 21st century will be the country with the strongest indigenous AI."<div class="qa">— Raghav Chadha · Rajya Sabha · March 25, 2025</div></div>`},
+  // railway topic details
+  rly1:{title:'Kavach Safety System',src:'VAISHNAW · Railways',col:'var(--s)',body:`<div class="qb r">"Kavach — India's indigenous Automatic Train Protection system — is being deployed across the network to prevent collisions. This is AI applied to rail safety."<div class="qa">— Ashwini Vaishnaw · Parliament</div></div>`},
+  rly7:{title:'Loco Pilot Conditions — Opposition Critique',src:'CHADHA · Railways',col:'var(--g)',body:`<div class="qb c">"The Loco Pilots of our country take responsibility for the travel and lives of crores of Indians in pathetic conditions. Neither adequate comfort nor basic facility inside the engine."<div class="qa">— Congress post cited by Chadha's allies · 2024</div></div>`},
+};
+
+function showDetail(key) {
+  const d=DETAILS[key]; if(!d)return;
+  document.getElementById('m-title').textContent=d.title;
+  document.getElementById('m-title').style.color=d.col||'var(--p)';
+  document.getElementById('m-src').textContent=d.src;
+  document.getElementById('m-src').style.color=d.col||'var(--p)';
+  document.getElementById('m-body').innerHTML=d.body;
+  document.getElementById('modal').classList.add('open');
+}
+function closeModal(e){if(e.target===document.getElementById('modal'))document.getElementById('modal').classList.remove('open');}
+
+// ─── INIT ─────────────────────────────────────────────────────────────────────
+renderVenn();
+renderLDAGrid();
+renderComparison();
+renderInterpretation();
+renderTFIDF();
+buildNewsGrid();
+</script>
+</body>
+</html>
